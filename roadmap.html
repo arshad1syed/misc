@@ -1,0 +1,638 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <link rel="icon" href="data:,">
+  <title>Wayfinder roadmap</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --panel: #fff;
+      --panel-2: #f1f4f8;
+      --line: #dce3ea;
+      --line-2: #bcc7d2;
+      --ink: #18212b;
+      --muted: #637181;
+      --faint: #8793a0;
+      --accent: #315f9e;
+      --accent-2: #eaf0f8;
+      --accent-line: #a9bfdd;
+      --success: #26704a;
+      --success-bg: #e8f4ed;
+      --success-line: #a8cfb6;
+      --warning: #7a5a00;
+      --warning-bg: #fff5d9;
+      --warning-line: #e7ce8d;
+      --danger: #9b3f3b;
+      --danger-bg: #fbeceb;
+      --danger-line: #e2aaa6;
+      --info: #4e6684;
+      --font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html { background: var(--bg); color: var(--ink); font: 13px/1.4 var(--font); -webkit-font-smoothing: antialiased; }
+    body { margin: 0; min-width: 320px; }
+    button, input { font: inherit; }
+    button, input { min-height: 36px; }
+    button { border: 1px solid var(--line-2); border-radius: 6px; background: var(--panel); color: var(--ink); padding: 0 12px; cursor: pointer; }
+    button:hover { border-color: var(--accent); color: var(--accent); }
+    button:disabled { cursor: not-allowed; opacity: .45; }
+    a { color: var(--accent); text-underline-offset: 2px; }
+    :focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 28%, transparent); outline-offset: 2px; }
+    [hidden] { display: none !important; }
+
+    .skip { position: fixed; z-index: 10; top: 8px; left: 8px; transform: translateY(-150%); padding: 8px 12px; border-radius: 6px; background: var(--ink); color: white; }
+    .skip:focus { transform: none; }
+
+    header {
+      position: sticky; top: 0; z-index: 5;
+      display: flex; align-items: center; gap: 16px;
+      min-height: 56px; padding: 8px 16px;
+      border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--panel) 96%, transparent);
+    }
+    .brand { min-width: 0; flex: 1; }
+    .brand h1 { overflow: hidden; margin: 0; font-size: 18px; font-weight: 600; letter-spacing: -.02em; text-overflow: ellipsis; white-space: nowrap; }
+    .brand p { margin: 1px 0 0; color: var(--muted); font: 11px/1.3 var(--mono); font-variant-numeric: tabular-nums slashed-zero; }
+    .tools { display: flex; align-items: center; gap: 8px; }
+    .search { width: min(28vw, 280px); border: 1px solid var(--line-2); border-radius: 6px; background: var(--panel); padding: 0 10px; }
+    .primary { border-color: var(--accent); background: var(--accent); color: white; }
+    .primary:hover { background: #264f86; color: white; }
+    kbd { border: 1px solid var(--line); border-bottom-color: var(--line-2); border-radius: 4px; background: var(--panel-2); padding: 1px 4px; font: 10px var(--mono); }
+
+    .notice { display: flex; justify-content: space-between; gap: 16px; padding: 6px 16px; border-bottom: 1px solid var(--line); background: var(--panel-2); color: var(--muted); font-size: 12px; }
+    .notice[data-kind="ok"] { background: var(--success-bg); color: var(--success); }
+    .notice[data-kind="error"] { background: var(--danger-bg); color: var(--danger); }
+    .health { color: var(--success); font: 11px var(--mono); white-space: nowrap; }
+    .health.warn { color: var(--warning); }
+
+    main { width: min(100%, 1480px); margin: auto; padding: 16px; }
+    .overview { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px; align-items: end; padding: 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
+    .eyebrow { margin: 0 0 4px; color: var(--accent); font-size: 11px; font-weight: 650; letter-spacing: .06em; text-transform: uppercase; }
+    .destination { max-width: 92ch; margin: 0; color: #334254; font-size: 14px; text-wrap: pretty; }
+    .metrics { display: flex; align-items: end; gap: 20px; }
+    .metric { min-width: 64px; }
+    .metric span { display: block; color: var(--muted); font-size: 11px; white-space: nowrap; }
+    .metric strong { display: block; margin-top: 1px; font: 22px/1.1 var(--mono); font-variant-numeric: tabular-nums slashed-zero; }
+    .metric:first-child strong { color: var(--accent); font-size: 32px; }
+
+    .route { display: grid; grid-template-columns: 1fr 24px 1.2fr 24px 1fr 24px 1fr; align-items: stretch; margin-top: 8px; }
+    .route-step { min-width: 0; padding: 10px 12px; border: 1px solid var(--line); background: var(--panel); }
+    .route-step:first-child { border-radius: 8px 0 0 8px; }
+    .route-step:last-child { border-radius: 0 8px 8px 0; }
+    .route-step span { display: block; color: var(--muted); font-size: 10px; letter-spacing: .04em; text-transform: uppercase; }
+    .route-step strong { display: -webkit-box; margin-top: 2px; overflow: hidden; font-size: 12px; font-weight: 600; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+    .route-step small { display: block; margin-top: 2px; color: var(--muted); font: 10px var(--mono); }
+    .route-step.done { border-color: var(--success-line); background: var(--success-bg); }
+    .route-step.done span, .route-step.done strong { color: var(--success); }
+    .route-step.current { border-color: var(--accent-line); background: var(--accent-2); }
+    .route-step.current span, .route-step.current strong { color: var(--accent); }
+    .route-step.fog { border-style: dashed; }
+    .route-step.end { background: #eef2f8; }
+    .route-arrow { display: grid; place-items: center; color: var(--line-2); font: 16px var(--mono); }
+
+    section { margin-top: 16px; }
+    .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 6px; }
+    h2 { margin: 0; font-size: 14px; font-weight: 600; }
+    .section-head p { margin: 0; color: var(--muted); font-size: 11px; }
+
+    .graph-wrap { overflow: auto; min-height: 280px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); scrollbar-gutter: stable; }
+    #graph { display: block; min-width: 100%; }
+    .edge { fill: none; stroke: #aebbb2; stroke-width: 1.5; marker-end: url(#arrow); }
+    .edge.pending { stroke: var(--warning); stroke-width: 2; }
+    .node rect { fill: var(--panel); stroke: var(--line-2); stroke-width: 1.5; }
+    .node text { fill: var(--ink); font-family: var(--font); pointer-events: none; }
+    .node .state { fill: var(--muted); font: 10px var(--mono); }
+    .node.resolved rect { fill: var(--success-bg); stroke: var(--success-line); }
+    .node.resolved .state { fill: var(--success); }
+    .node.claimed rect { fill: var(--warning-bg); stroke: var(--warning-line); }
+    .node.claimed .state { fill: var(--warning); }
+    .node.frontier rect { fill: var(--accent-2); stroke: var(--accent); stroke-width: 2.5; }
+    .node.frontier .state { fill: var(--accent); }
+    .node.blocked rect { fill: var(--danger-bg); stroke: var(--danger-line); }
+    .node.blocked .state { fill: var(--danger); }
+    .node.destination-node rect { fill: #eef2f8; stroke: var(--info); stroke-width: 2; }
+    .node:hover rect, .node:focus rect, .node.selected rect { stroke: var(--accent); stroke-width: 3; }
+    .legend { display: flex; flex-wrap: wrap; gap: 12px; margin: 6px 0 0; padding: 0; color: var(--muted); font-size: 11px; list-style: none; }
+    .legend li { display: inline-flex; align-items: center; gap: 5px; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--faint); }
+    .dot.resolved { background: var(--success); } .dot.claimed { background: var(--warning); }
+    .dot.frontier { background: var(--accent); } .dot.blocked { background: var(--danger); }
+
+    .board-wrap { overflow-x: auto; scrollbar-gutter: stable; }
+    .board { display: grid; grid-template-columns: repeat(4, minmax(210px, 1fr)); gap: 8px; min-width: 880px; }
+    .board-column { --category-color: var(--muted); --category-soft: var(--panel-2); --category-line: var(--line); min-width: 0; border: 1px solid var(--category-line); border-radius: 8px; background: color-mix(in srgb, var(--category-soft) 38%, var(--panel)); box-shadow: inset 0 2px var(--category-line); }
+    .board-column.frontier { --category-color: var(--accent); --category-soft: var(--accent-2); --category-line: var(--accent-line); }
+    .board-column.claimed { --category-color: var(--warning); --category-soft: var(--warning-bg); --category-line: var(--warning-line); }
+    .board-column.blocked { --category-color: var(--danger); --category-soft: var(--danger-bg); --category-line: var(--danger-line); }
+    .board-column.resolved { --category-color: var(--success); --category-soft: var(--success-bg); --category-line: var(--success-line); }
+    .board-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border-bottom: 1px solid var(--category-line); background: color-mix(in srgb, var(--category-soft) 72%, var(--panel)); }
+    .board-head strong { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; }
+    .board-head span { color: var(--category-color); font: 11px var(--mono); font-variant-numeric: tabular-nums slashed-zero; }
+    .board-list { display: grid; align-content: start; gap: 4px; max-height: 176px; margin: 0; padding: 6px; overflow-y: auto; scrollbar-gutter: stable; list-style: none; }
+    .board-card { display: block; padding: 7px 8px; border: 1px solid color-mix(in srgb, var(--category-line) 60%, var(--line)); border-radius: 6px; background: color-mix(in srgb, var(--category-soft) 28%, var(--panel)); color: var(--ink); text-decoration: none; }
+    .board-card:hover, .board-card:focus { border-color: var(--category-line); background: color-mix(in srgb, var(--category-soft) 72%, var(--panel)); }
+    .board-card strong { display: -webkit-box; overflow: hidden; font-size: 11px; font-weight: 600; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+    .board-card small { display: block; overflow: hidden; margin-top: 3px; color: var(--muted); font: 10px var(--mono); text-overflow: ellipsis; white-space: nowrap; }
+    .board-empty { padding: 12px 8px; color: var(--faint); font-size: 11px; text-align: center; }
+
+    .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); scrollbar-gutter: stable; }
+    table { width: 100%; min-width: 920px; border-collapse: collapse; }
+    caption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    th, td { padding: 8px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    th { position: sticky; top: 0; background: var(--panel-2); color: var(--muted); font-size: 11px; font-weight: 500; }
+    tr:last-child td { border-bottom: 0; }
+    tbody tr { --row-color: var(--muted); --row-soft: var(--panel-2); transition: background-color 80ms linear; }
+    tbody tr[data-state="frontier"] { --row-color: var(--accent); --row-soft: var(--accent-2); }
+    tbody tr[data-state="claimed"] { --row-color: var(--warning); --row-soft: var(--warning-bg); }
+    tbody tr[data-state="blocked"] { --row-color: var(--danger); --row-soft: var(--danger-bg); }
+    tbody tr[data-state="resolved"] { --row-color: var(--success); --row-soft: var(--success-bg); }
+    tbody tr:hover, tbody tr.selected { background: color-mix(in srgb, var(--row-soft) 72%, var(--panel)); }
+    tbody tr.selected td:first-child { box-shadow: inset 2px 0 var(--row-color); }
+    .ticket { display: block; color: var(--ink); font-weight: 600; text-decoration: none; }
+    .ticket:hover { color: var(--accent); }
+    .question { display: -webkit-box; max-width: 76ch; margin-top: 2px; overflow: hidden; color: var(--muted); font-size: 11px; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+    .mono { font-family: var(--mono); font-variant-numeric: tabular-nums slashed-zero; }
+    .status { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+    .state-cell { background: color-mix(in srgb, var(--row-soft) 68%, var(--panel)); color: var(--row-color); }
+    .muted { color: var(--muted); }
+    .empty { padding: 24px; color: var(--muted); text-align: center; }
+
+    .context { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+    details { border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
+    summary { padding: 10px 12px; cursor: pointer; font-weight: 600; }
+    details ul { margin: 0; padding: 0 28px 12px; }
+    details li { margin-top: 6px; color: var(--muted); font-size: 12px; text-wrap: pretty; }
+    .error { margin-bottom: 16px; border: 1px solid color-mix(in srgb, var(--danger) 40%, white); border-radius: 8px; background: var(--danger-bg); padding: 12px; color: var(--danger); }
+    .error p { margin: 4px 0 0; }
+    .error code { font: 11px var(--mono); }
+
+    @media (max-width: 900px) {
+      header { align-items: flex-start; flex-wrap: wrap; }
+      .brand { flex-basis: calc(100% - 160px); }
+      .tools { width: 100%; }
+      .search { flex: 1; width: auto; min-width: 0; font-size: 16px; }
+      .overview { grid-template-columns: 1fr; }
+      .metrics { justify-content: space-between; }
+      .context { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 560px) {
+      header { position: static; }
+      .brand { flex-basis: 100%; }
+      .tools { display: grid; grid-template-columns: 1fr 1fr; }
+      .search { grid-column: 1 / -1; }
+      .tools button { min-height: 44px; }
+      .notice { align-items: flex-start; flex-direction: column; gap: 2px; }
+      main { padding: 8px; }
+      .metrics { display: grid; grid-template-columns: repeat(2, 1fr); }
+      .route { grid-template-columns: 1fr; gap: 6px; }
+      .route-step { border-radius: 8px !important; }
+      .route-arrow { display: none; }
+      .context { grid-template-columns: 1fr; }
+      .section-head { align-items: flex-start; flex-direction: column; gap: 2px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
+    @media print { header, .notice, .legend { display: none; } body, .graph-wrap, .table-wrap { background: white; } }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to roadmap</a>
+  <header>
+    <div class="brand">
+      <h1 id="title">Wayfinder roadmap</h1>
+      <p id="source">Waiting for source files</p>
+    </div>
+    <div class="tools" aria-label="Roadmap controls">
+      <input class="search" id="search" type="search" aria-label="Search tickets" placeholder="Search tickets  /">
+      <button id="reload" type="button" disabled>Reload</button>
+      <button class="primary" id="choose" type="button">Choose folder</button>
+      <input id="files" type="file" webkitdirectory directory multiple hidden aria-label="Choose roadmap folder">
+    </div>
+  </header>
+  <div class="notice" id="notice" role="status" aria-live="polite">
+    <span id="message">Serve this directory to load automatically, or choose the roadmap folder.</span>
+    <span class="health" id="health"></span>
+    <span><kbd>/</kbd> search · <kbd>J</kbd>/<kbd>K</kbd> move</span>
+  </div>
+
+  <main id="main" tabindex="-1">
+    <div class="error" id="error" hidden>
+      <strong>Could not load the roadmap.</strong>
+      <p id="error-text"></p>
+      <p><code>python3 -m http.server 8000 --directory .scratch/pi-relay-reassessment</code></p>
+    </div>
+
+    <div id="app" hidden>
+      <section class="overview" aria-labelledby="destination-label">
+        <div>
+          <p class="eyebrow" id="destination-label">Destination</p>
+          <p class="destination" id="destination"></p>
+        </div>
+        <div class="metrics" aria-label="Ticket totals">
+          <div class="metric"><span>Frontier</span><strong id="m-frontier">0</strong></div>
+          <div class="metric"><span>Claimed</span><strong id="m-claimed">0</strong></div>
+          <div class="metric"><span>Blocked</span><strong id="m-blocked">0</strong></div>
+          <div class="metric"><span>Resolved</span><strong id="m-resolved">0/0</strong></div>
+        </div>
+      </section>
+
+      <div class="route" aria-label="Wayfinder route from resolved decisions through fog to the destination">
+        <div class="route-step done"><span>Resolved</span><strong id="route-resolved"></strong><small>indexed decisions</small></div>
+        <div class="route-arrow" aria-hidden="true">→</div>
+        <div class="route-step current"><span>Current edge</span><strong id="route-current"></strong><small id="route-current-meta"></small></div>
+        <div class="route-arrow" aria-hidden="true">→</div>
+        <div class="route-step fog"><span>In-scope fog</span><strong id="route-fog"></strong><small>graduates when precise</small></div>
+        <div class="route-arrow" aria-hidden="true">→</div>
+        <div class="route-step end"><span>Destination</span><strong>Decision-complete route</strong><small>ready for execution planning</small></div>
+      </div>
+
+      <section aria-labelledby="board-label">
+        <div class="section-head">
+          <h2 id="board-label">Agent board</h2>
+          <p>Takeable means open, unblocked, and unclaimed</p>
+        </div>
+        <div class="board-wrap" aria-label="Scrollable ticket status board">
+          <div class="board" id="board"></div>
+        </div>
+      </section>
+
+      <section aria-labelledby="graph-label">
+        <div class="section-head">
+          <h2 id="graph-label">Dependencies</h2>
+          <p>Arrows come only from <span class="mono">Blocked by:</span></p>
+        </div>
+        <div class="graph-wrap" tabindex="0" aria-label="Scrollable dependency graph">
+          <svg id="graph" role="img" aria-labelledby="graph-title graph-desc"></svg>
+        </div>
+        <ul class="legend" aria-label="Status legend">
+          <li><span class="dot resolved"></span>Resolved</li>
+          <li><span class="dot claimed"></span>Claimed</li>
+          <li><span class="dot frontier"></span>Frontier</li>
+          <li><span class="dot blocked"></span>Blocked</li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="tickets-label">
+        <div class="section-head">
+          <h2 id="tickets-label">Decision tickets</h2>
+          <p id="count"></p>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <caption>Wayfinder decision tickets</caption>
+            <thead><tr><th>Decision</th><th>Type</th><th>State</th><th>Depends on</th><th>Owner</th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="context" aria-label="Map context">
+        <details open><summary>Decisions so far</summary><div id="decisions"></div></details>
+        <details><summary>Not yet specified</summary><div id="fog"></div></details>
+        <details><summary>Out of scope</summary><div id="scope"></div></details>
+        <details><summary>Map notes</summary><div id="notes"></div></details>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    "use strict";
+    const SVG = "http://www.w3.org/2000/svg";
+    const $ = (id) => document.getElementById(id);
+    const ui = Object.fromEntries(["title","source","search","reload","choose","files","notice","message","health","error","error-text","app","destination","m-frontier","m-claimed","m-blocked","m-resolved","route-resolved","route-current","route-current-meta","route-fog","board","graph","count","rows","decisions","fog","scope","notes"].map((id) => [id, $(id)]));
+    const model = { map: null, tickets: [], selected: null, reload: null };
+
+    const plain = (value = "") => String(value)
+      .replace(/\r/g, "").replace(/\n(?=\S)/g, " ").replace(/\s+/g, " ").trim()
+      .replace(/!\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+      .replace(/`([^`]+)`/g, "$1").replace(/\*\*([^*]+)\*\*/g, "$1").replace(/__([^_]+)__/g, "$1").replace(/\*([^*]+)\*/g, "$1");
+
+    function documentParts(text) {
+      const lines = String(text).replace(/\r\n?/g, "\n").split("\n");
+      const title = lines.find((line) => /^#\s+/.test(line))?.replace(/^#\s+/, "").trim() || "Untitled";
+      const sections = new Map([["preamble", []]]);
+      let current = "preamble";
+      for (const line of lines) {
+        const heading = line.match(/^##\s+(.+)$/);
+        if (heading) { current = heading[1].trim().toLowerCase(); sections.set(current, []); }
+        else sections.get(current).push(line);
+      }
+      return { title, sections };
+    }
+
+    const section = (doc, ...names) => {
+      for (const name of names) if (doc.sections.has(name)) return doc.sections.get(name).join("\n").trim();
+      return "";
+    };
+
+    function list(markdown) {
+      const items = []; let current = "";
+      const flush = () => { if (current) items.push(plain(current)); current = ""; };
+      for (const line of String(markdown).split("\n")) {
+        const match = line.match(/^\s*[-*]\s+(.+)$/);
+        if (match) { flush(); current = match[1]; }
+        else if (current && line.trim()) current += ` ${line.trim()}`;
+      }
+      flush(); return items;
+    }
+
+    function decisions(markdown) {
+      const result = []; let current = "";
+      const flush = () => {
+        if (!current) return;
+        const match = current.match(/^\[([^\]]+)\]\(([^)]+)\):?\s*(.*)$/);
+        result.push(match ? { title: match[1], href: match[2], gist: plain(match[3]) } : { title: plain(current), href: "", gist: "" });
+        current = "";
+      };
+      for (const line of String(markdown).split("\n")) {
+        const match = line.match(/^\s*[-*]\s+(.+)$/);
+        if (match) { flush(); current = match[1]; }
+        else if (current && line.trim()) current += ` ${line.trim()}`;
+      }
+      flush(); return result;
+    }
+
+    const ticketId = (value) => String(Number(String(value).match(/\d+/)?.[0] || value));
+
+    function parseMap(text) {
+      const doc = documentParts(text);
+      return {
+        title: doc.title,
+        destination: plain(section(doc, "destination")),
+        decisions: decisions(section(doc, "decisions so far")),
+        fog: list(section(doc, "not yet specified", "fog")),
+        scope: list(section(doc, "out of scope")),
+        notes: list(section(doc, "notes")),
+      };
+    }
+
+    function parseTicket(file) {
+      const doc = documentParts(file.text);
+      const preamble = section(doc, "preamble");
+      const field = (name) => plain(preamble.match(new RegExp(`^${name}:\\s*(.+)$`, "mi"))?.[1] || "");
+      const blockers = field("Blocked by");
+      const idMatch = file.name.match(/^(\d+)-/);
+      if (!idMatch) throw new Error(`Issue filename needs a numeric prefix: ${file.name}`);
+      return {
+        id: ticketId(idMatch[1]), name: file.name, href: file.href, title: doc.title,
+        type: field("Type") || "unspecified", status: (field("Status") || "open").toLowerCase(), owner: field("Claimed by"),
+        blockers: !blockers || /^none$/i.test(blockers) ? [] : blockers.split(",").map(ticketId),
+        question: plain(section(doc, "question")),
+        hasAnswer: Boolean(section(doc, "answer")),
+      };
+    }
+
+    function analyze(tickets) {
+      const byId = new Map(tickets.map((ticket) => [ticket.id, ticket]));
+      for (const ticket of tickets) ticket.resolved = ticket.status === "resolved";
+      for (const ticket of tickets) {
+        ticket.pending = ticket.blockers.filter((id) => !byId.get(id)?.resolved);
+        ticket.blocked = !ticket.resolved && ticket.pending.length > 0;
+        ticket.claimed = !ticket.resolved && ticket.status === "claimed";
+        ticket.frontier = !ticket.resolved && !ticket.blocked && !ticket.claimed && ticket.status === "open";
+        ticket.state = ticket.resolved ? "resolved" : ticket.blocked ? "blocked" : ticket.claimed ? "claimed" : ticket.frontier ? "frontier" : "open";
+      }
+      return byId;
+    }
+
+    const stateName = (ticket) => ({ resolved: "Resolved", blocked: "Blocked", claimed: "Claimed", frontier: "Takeable frontier", open: "Open" })[ticket.state];
+
+    function el(tag, attrs = {}, text = "") {
+      const node = document.createElement(tag);
+      for (const [key, value] of Object.entries(attrs)) if (value !== "" && value != null) node.setAttribute(key, value);
+      if (text) node.textContent = text;
+      return node;
+    }
+
+    function renderList(target, items, empty) {
+      target.replaceChildren();
+      if (!items.length) return target.append(el("p", { class: "empty" }, empty));
+      const ul = el("ul"); items.forEach((item) => ul.append(el("li", {}, item))); target.append(ul);
+    }
+
+    function renderDecisions() {
+      ui.decisions.replaceChildren();
+      if (!model.map.decisions.length) return ui.decisions.append(el("p", { class: "empty" }, "No resolved decisions."));
+      const ul = el("ul");
+      for (const item of model.map.decisions) {
+        const li = el("li");
+        li.append(item.href ? el("a", { href: item.href }, item.title) : document.createTextNode(item.title));
+        if (item.gist) li.append(document.createTextNode(`: ${item.gist}`));
+        ul.append(li);
+      }
+      ui.decisions.append(ul);
+    }
+
+    function blockersFor(ticket, byId) { return ticket.blockers.map((id) => byId.get(id)?.title || `Missing ${id}`); }
+
+    function audit() {
+      const warnings = [], byId = new Map(model.tickets.map((ticket) => [ticket.id, ticket])), indexed = new Set(model.map.decisions.map((item) => item.title));
+      for (const ticket of model.tickets) {
+        ticket.blockers.filter((id) => !byId.has(id)).forEach((id) => warnings.push(`${ticket.title}: missing blocker ${id}`));
+        if (!ticket.question) warnings.push(`${ticket.title}: missing question`);
+        if (ticket.resolved && !ticket.hasAnswer) warnings.push(`${ticket.title}: resolved without answer`);
+        if (ticket.resolved && !indexed.has(ticket.title)) warnings.push(`${ticket.title}: resolution not indexed on map`);
+        if (ticket.claimed && !ticket.owner) warnings.push(`${ticket.title}: claimed without owner`);
+        if (ticket.claimed && ticket.blocked) warnings.push(`${ticket.title}: claimed while blocked`);
+      }
+      const visiting = new Set(), visited = new Set();
+      const visit = (ticket) => {
+        if (visiting.has(ticket.id)) { warnings.push(`${ticket.title}: dependency cycle`); return; }
+        if (visited.has(ticket.id)) return;
+        visiting.add(ticket.id); ticket.blockers.map((id) => byId.get(id)).filter(Boolean).forEach(visit); visiting.delete(ticket.id); visited.add(ticket.id);
+      };
+      model.tickets.forEach(visit);
+      ui.health.textContent = warnings.length ? `Integrity: ${warnings.length} warning${warnings.length === 1 ? "" : "s"}` : "Integrity: clean";
+      ui.health.classList.toggle("warn", warnings.length > 0); ui.health.title = warnings.join("\n");
+    }
+
+    function renderBoard() {
+      const columns = [
+        { state: "frontier", label: "Takeable", empty: "No ticket is takeable" },
+        { state: "claimed", label: "Claimed", empty: "No claimed tickets" },
+        { state: "blocked", label: "Blocked", empty: "No blocked tickets" },
+        { state: "resolved", label: "Resolved", empty: "No resolved tickets" },
+      ];
+      ui.board.replaceChildren();
+      for (const column of columns) {
+        const tickets = model.tickets.filter((ticket) => ticket.state === column.state);
+        const section = el("section", { class: `board-column ${column.state}`, "aria-label": `${column.label}: ${tickets.length} tickets` });
+        const head = el("div", { class: "board-head" }), heading = el("strong");
+        heading.append(el("span", { class: `dot ${column.state}` }), document.createTextNode(column.label));
+        head.append(heading, el("span", {}, String(tickets.length))); section.append(head);
+        const list = el("ul", { class: "board-list" });
+        if (!tickets.length) list.append(el("li", { class: "board-empty" }, column.empty));
+        for (const ticket of tickets) {
+          const item = el("li"), card = el("a", { class: "board-card", href: ticket.href });
+          const meta = ticket.state === "claimed" ? ticket.owner || "Claimed" : ticket.state === "blocked" ? `${ticket.pending.length} blocker${ticket.pending.length === 1 ? "" : "s"} open` : ticket.state === "frontier" ? "Unclaimed · ready" : "Decision indexed";
+          card.append(el("strong", {}, ticket.title), el("small", {}, meta)); item.append(card); list.append(item);
+        }
+        section.append(list); ui.board.append(section);
+      }
+    }
+
+    function renderTable() {
+      const byId = new Map(model.tickets.map((ticket) => [ticket.id, ticket]));
+      const query = ui.search.value.trim().toLowerCase();
+      const visible = model.tickets.filter((ticket) => [ticket.title, ticket.question, ticket.type, ticket.owner].join(" ").toLowerCase().includes(query));
+      ui.rows.replaceChildren(); ui.count.textContent = `${visible.length} of ${model.tickets.length} shown`;
+      if (!visible.length) {
+        const row = el("tr"); row.append(el("td", { colspan: "5", class: "empty" }, "No matching tickets.")); ui.rows.append(row); return;
+      }
+      for (const ticket of visible) {
+        const row = el("tr", { "data-id": ticket.id, "data-state": ticket.state });
+        if (ticket.id === model.selected) row.classList.add("selected");
+        const decision = el("td");
+        decision.append(el("a", { class: "ticket", href: ticket.href }, ticket.title), el("span", { class: "question" }, ticket.question));
+        const status = el("span", { class: "status" }); status.append(el("span", { class: `dot ${ticket.state}` }), document.createTextNode(stateName(ticket)));
+        const blockerNames = blockersFor(ticket, byId);
+        row.append(decision, el("td", { class: "mono muted" }, ticket.type), el("td", { class: "state-cell" }, ""), el("td", { class: "muted" }, blockerNames.join("; ") || "None"), el("td", { class: "mono muted" }, ticket.owner || "Unclaimed"));
+        row.children[2].append(status); ui.rows.append(row);
+      }
+    }
+
+    function wrap(value, width = 30, max = 3) {
+      const lines = []; let line = "";
+      for (const word of plain(value).split(" ")) {
+        const next = line ? `${line} ${word}` : word;
+        if (next.length <= width || !line) line = next; else { lines.push(line); line = word; }
+      }
+      if (line) lines.push(line);
+      if (lines.length > max) { lines.length = max; lines[max - 1] = `${lines[max - 1]}…`; }
+      return lines;
+    }
+
+    function svg(tag, attrs = {}, text = "") {
+      const node = document.createElementNS(SVG, tag);
+      for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
+      if (text) node.textContent = text; return node;
+    }
+
+    function depths(tickets) {
+      const byId = new Map(tickets.map((ticket) => [ticket.id, ticket])), memo = new Map(), active = new Set();
+      const visit = (ticket) => {
+        if (memo.has(ticket.id)) return memo.get(ticket.id);
+        if (active.has(ticket.id)) return 0;
+        active.add(ticket.id);
+        const value = Math.max(0, ...ticket.blockers.map((id) => byId.get(id)).filter(Boolean).map((blocker) => visit(blocker) + 1));
+        active.delete(ticket.id); memo.set(ticket.id, value); return value;
+      };
+      tickets.forEach(visit); return memo;
+    }
+
+    function renderGraph() {
+      const tickets = model.tickets, byId = new Map(tickets.map((ticket) => [ticket.id, ticket])), depth = depths(tickets), layers = new Map();
+      tickets.forEach((ticket) => { const d = depth.get(ticket.id); if (!layers.has(d)) layers.set(d, []); layers.get(d).push(ticket); });
+      layers.forEach((layer) => layer.sort((a, b) => Number(a.id) - Number(b.id)));
+      const nw = 236, nh = 76, cg = 76, rg = 16, pad = 24, maxDepth = Math.max(0, ...layers.keys()), maxRows = Math.max(1, ...[...layers.values()].map((layer) => layer.length));
+      const height = Math.max(280, pad * 2 + maxRows * nh + (maxRows - 1) * rg), width = pad * 2 + (maxDepth + 1) * (nw + cg) + 260, positions = new Map();
+      for (const [d, layer] of layers) {
+        const total = layer.length * nh + Math.max(0, layer.length - 1) * rg, start = (height - total) / 2;
+        layer.forEach((ticket, i) => positions.set(ticket.id, { x: pad + d * (nw + cg), y: start + i * (nh + rg), w: nw, h: nh }));
+      }
+      ui.graph.replaceChildren(); ui.graph.setAttribute("viewBox", `0 0 ${width} ${height}`); ui.graph.setAttribute("width", width); ui.graph.setAttribute("height", height);
+      ui.graph.append(svg("title", { id: "graph-title" }, "Wayfinder dependencies"), svg("desc", { id: "graph-desc" }, "Blocker tickets appear left of the tickets that depend on them."));
+      const defs = svg("defs"), marker = svg("marker", { id: "arrow", viewBox: "0 0 10 10", refX: "8", refY: "5", markerWidth: "6", markerHeight: "6", orient: "auto" });
+      marker.append(svg("path", { d: "M0 0L10 5L0 10z", fill: "#94a198" })); defs.append(marker); ui.graph.append(defs);
+      const edges = svg("g", { "aria-hidden": "true" });
+      const connect = (a, b, pending) => { const bend = Math.max(28, (b.x - a.x - a.w) * .5); edges.append(svg("path", { class: `edge${pending ? " pending" : ""}`, d: `M${a.x + a.w} ${a.y + a.h / 2}C${a.x + a.w + bend} ${a.y + a.h / 2},${b.x - bend} ${b.y + b.h / 2},${b.x} ${b.y + b.h / 2}` })); };
+      for (const ticket of tickets) for (const id of ticket.blockers) if (positions.has(id)) connect(positions.get(id), positions.get(ticket.id), !byId.get(id)?.resolved);
+      const referenced = new Set(tickets.flatMap((ticket) => ticket.blockers)), sinks = tickets.filter((ticket) => !referenced.has(ticket.id));
+      const destination = { x: pad + (maxDepth + 1) * (nw + cg), y: (height - nh) / 2, w: 260, h: nh };
+      sinks.forEach((ticket) => connect(positions.get(ticket.id), destination, !ticket.resolved)); ui.graph.append(edges);
+      const nodes = svg("g");
+      for (const ticket of tickets) {
+        const p = positions.get(ticket.id), link = svg("a", { href: `#row-${ticket.id}`, class: `node ${ticket.state}${ticket.id === model.selected ? " selected" : ""}`, "data-id": ticket.id, "aria-label": `${ticket.title}. ${stateName(ticket)}.` });
+        link.append(svg("title", {}, `${ticket.title}\n${stateName(ticket)}`), svg("rect", { x: p.x, y: p.y, width: p.w, height: p.h, rx: "8" }));
+        const label = svg("text", { x: p.x + 12, y: p.y + 20, "font-size": "12", "font-weight": "600" });
+        wrap(ticket.title).forEach((line, i) => label.append(svg("tspan", { x: p.x + 12, dy: i ? "15" : "0" }, line))); link.append(label, svg("text", { x: p.x + 12, y: p.y + p.h - 9, class: "state" }, stateName(ticket))); nodes.append(link);
+      }
+      const end = svg("g", { class: "node destination-node" }); end.append(svg("rect", { x: destination.x, y: destination.y, width: destination.w, height: destination.h, rx: "8" }));
+      const endText = svg("text", { x: destination.x + 12, y: destination.y + 21, "font-size": "12", "font-weight": "600" });
+      wrap(model.map.destination, 32, 3).forEach((line, i) => endText.append(svg("tspan", { x: destination.x + 12, dy: i ? "15" : "0" }, line))); end.append(endText); nodes.append(end); ui.graph.append(nodes);
+    }
+
+    function selectTicket(id, scroll = false) {
+      model.selected = String(id); renderTable(); renderGraph();
+      if (scroll) ui.rows.querySelector(`[data-id="${CSS.escape(model.selected)}"]`)?.scrollIntoView({ block: "center", behavior: "smooth" });
+    }
+
+    function render() {
+      document.title = `${model.map.title} · Wayfinder`;
+      ui.title.textContent = model.map.title; ui.destination.textContent = model.map.destination; ui.source.textContent = model.source;
+      ui["m-frontier"].textContent = model.tickets.filter((t) => t.frontier).length;
+      ui["m-claimed"].textContent = model.tickets.filter((t) => t.claimed).length;
+      ui["m-blocked"].textContent = model.tickets.filter((t) => t.blocked).length;
+      ui["m-resolved"].textContent = `${model.tickets.filter((t) => t.resolved).length}/${model.tickets.length}`;
+      const frontier = model.tickets.filter((ticket) => ticket.frontier), claimed = model.tickets.filter((ticket) => ticket.claimed), blocked = model.tickets.filter((ticket) => ticket.blocked);
+      ui["route-resolved"].textContent = `${model.tickets.filter((ticket) => ticket.resolved).length} decisions`;
+      ui["route-current"].textContent = frontier[0]?.title || claimed[0]?.title || blocked[0]?.title || "No open tickets";
+      ui["route-current-meta"].textContent = frontier.length ? `${frontier.length} takeable now` : claimed.length ? `${claimed.length} claimed` : blocked.length ? `${blocked.length} blocked` : "route walked";
+      ui["route-fog"].textContent = `${model.map.fog.length} ${model.map.fog.length === 1 ? "area" : "areas"}`;
+      renderBoard(); renderGraph(); renderTable(); renderDecisions(); audit();
+      renderList(ui.fog, model.map.fog, "No fog remains."); renderList(ui.scope, model.map.scope, "Nothing excluded."); renderList(ui.notes, model.map.notes, "No standing notes.");
+      ui.app.hidden = false; ui.error.hidden = true;
+    }
+
+    function accept(mapText, files, source, reload) {
+      if (!files.length) throw new Error("No issues/*.md files were found.");
+      const tickets = files.map(parseTicket).sort((a, b) => Number(a.id) - Number(b.id)); analyze(tickets);
+      if (new Set(tickets.map((ticket) => ticket.id)).size !== tickets.length) throw new Error("Duplicate ticket numbers were found.");
+      model.map = parseMap(mapText); model.tickets = tickets; model.source = source; model.reload = reload;
+      if (!tickets.some((ticket) => ticket.id === model.selected)) model.selected = tickets.find((ticket) => ticket.frontier)?.id || tickets.find((ticket) => ticket.claimed)?.id || tickets[0].id;
+      ui.reload.disabled = !reload; render(); ui.notice.dataset.kind = "ok"; ui.message.textContent = `Loaded map.md and ${tickets.length} tickets from ${source}.`;
+    }
+
+    async function fromHttp() {
+      ui.message.textContent = "Reading map.md and issues/*.md…";
+      const base = new URL("issues/", location.href), [mapResponse, listResponse] = await Promise.all([fetch("map.md", { cache: "no-store" }), fetch(base, { cache: "no-store" })]);
+      if (!mapResponse.ok || !listResponse.ok) throw new Error("The local server did not expose map.md and the issues/ directory listing.");
+      const doc = new DOMParser().parseFromString(await listResponse.text(), "text/html");
+      const urls = [...new Map([...doc.querySelectorAll("a[href]")].map((a) => new URL(a.getAttribute("href"), base)).filter((url) => url.origin === location.origin && /\/[^/]+\.md$/i.test(url.pathname)).map((url) => [url.href, url])).values()];
+      const files = await Promise.all(urls.map(async (url) => { const response = await fetch(url, { cache: "no-store" }); if (!response.ok) throw new Error(`Could not read ${url.pathname}.`); const name = decodeURIComponent(url.pathname.split("/").pop()); return { name, href: `issues/${name}`, text: await response.text() }; }));
+      accept(await mapResponse.text(), files, "relative files", fromHttp);
+    }
+
+    async function fromHandle(handle) {
+      ui.message.textContent = `Reading ${handle.name}…`;
+      const mapFile = await (await handle.getFileHandle("map.md")).getFile(), issueDir = await handle.getDirectoryHandle("issues"), files = [];
+      for await (const [name, entry] of issueDir.entries()) if (entry.kind === "file" && name.endsWith(".md")) files.push({ name, href: `issues/${name}`, text: await (await entry.getFile()).text() });
+      accept(await mapFile.text(), files, `folder “${handle.name}”`, () => fromHandle(handle));
+    }
+
+    async function fromFiles(fileList) {
+      const all = [...fileList], mapFile = all.find((file) => /(^|\/)map\.md$/i.test(file.webkitRelativePath || file.name) && !/\/issues\//i.test(file.webkitRelativePath)), issues = all.filter((file) => /(^|\/)issues\/[^/]+\.md$/i.test(file.webkitRelativePath));
+      if (!mapFile || !issues.length) throw new Error("Choose a folder containing map.md and issues/*.md.");
+      const files = await Promise.all(issues.map(async (file) => ({ name: file.name, href: `issues/${file.name}`, text: await file.text() })));
+      accept(await mapFile.text(), files, "selected folder", null);
+    }
+
+    function fail(error) { ui.notice.dataset.kind = "error"; ui.message.textContent = "Roadmap unavailable."; ui["error-text"].textContent = error.message || String(error); ui.error.hidden = false; ui.app.hidden = true; }
+
+    ui.choose.addEventListener("click", async () => {
+      if ("showDirectoryPicker" in window) {
+        try { return await fromHandle(await showDirectoryPicker({ mode: "read" })); }
+        catch (error) { if (error.name === "AbortError") return; if (!/Security|NotAllowed/.test(error.name)) return fail(error); }
+      }
+      ui.files.click();
+    });
+    ui.files.addEventListener("change", (event) => fromFiles(event.target.files).catch(fail).finally(() => { event.target.value = ""; }));
+    ui.reload.addEventListener("click", () => model.reload?.().catch(fail));
+    ui.search.addEventListener("input", renderTable);
+    ui.rows.addEventListener("click", (event) => { const row = event.target.closest("tr[data-id]"); if (row) model.selected = row.dataset.id; });
+    ui.graph.addEventListener("click", (event) => { const node = event.target.closest("a[data-id]"); if (node) { event.preventDefault(); selectTicket(node.dataset.id, true); } });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "/" && !/INPUT|TEXTAREA/.test(event.target.tagName)) { event.preventDefault(); ui.search.focus(); return; }
+      if (/INPUT|TEXTAREA/.test(event.target.tagName) || !/[jk]/i.test(event.key)) return;
+      const visible = [...ui.rows.querySelectorAll("tr[data-id]")].map((row) => row.dataset.id); if (!visible.length) return;
+      event.preventDefault(); const at = visible.indexOf(model.selected), next = event.key.toLowerCase() === "j" ? Math.min(visible.length - 1, at + 1) : Math.max(0, at < 0 ? 0 : at - 1); selectTicket(visible[next], true);
+    });
+
+    if (/^https?:$/.test(location.protocol)) fromHttp().catch(fail);
+    else ui.message.textContent = "Direct file access is sandboxed. Choose this roadmap folder to read it locally.";
+  </script>
+</body>
+</html>
