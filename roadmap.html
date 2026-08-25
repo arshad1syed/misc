@@ -187,15 +187,20 @@ section, .panel { background: var(--panel); border: 1px solid var(--line); borde
 /* Single-column grids size their implicit column to max-content, so a long
    word or an unwrapped badge pushes the whole track past its container.
    Pinning the track to minmax(0,1fr) is what makes them actually wrap. */
-.stack, .detail-inner, .detail-block, .rel, .outline, .ctx-body, .gauge-foot,
-.column-list, .stage-list, .next, .notice, .skeleton, .sk { grid-template-columns: minmax(0, 1fr); }
+.stack, .detail-inner, .detail-block, .rel, .path, .outline, .ctx-body,
+.column-list, .ctx-item, .next, .notice, .skeleton, .sk { grid-template-columns: minmax(0, 1fr); }
 .stack { display: grid; gap: 12px; }
 
-/* ---------------------------------------------------------------- orient */
-.orient { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 0; overflow: hidden; }
-.dest { padding: 14px 16px; min-width: 0; }
-.dest p { font-size: 14.5px; line-height: 1.5; color: var(--ink); text-wrap: pretty; max-width: 68ch; }
-.chain { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--line-2); }
+/* ---------------------------------------------------------------- orient
+   Same header bar as every other section, so the top of the page speaks the
+   page's own grammar. The destination centres in its half rather than
+   sitting above a well of white when the chain below it is empty. */
+.orient { overflow: hidden; }
+.dest { padding: 14px 16px 16px; min-width: 0; }
+/* The destination is the one sentence the whole page is about, so it gets
+   the page's only display-scale line. */
+.dest p { font-size: 16px; line-height: 1.5; letter-spacing: -.006em; color: var(--ink); text-wrap: pretty; max-width: 88ch; }
+.chain { padding: 11px 16px 13px; border-top: 1px solid var(--line); }
 .chain-items { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
 .chain-items svg { width: 13px; height: 13px; color: var(--faint); flex: none; }
 .chain-step {
@@ -208,19 +213,20 @@ section, .panel { background: var(--panel); border: 1px solid var(--line); borde
 .chain-step > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .chain-step.is-goal { background: var(--accent-soft); border-color: var(--accent-line); color: var(--accent-ink); }
 
-.gauge { padding: 14px 16px; border-left: 1px solid var(--line); background: var(--panel-2); min-width: 0; }
-.bar { display: flex; height: 10px; border-radius: 999px; overflow: hidden; background: var(--line); margin: 8px 0 10px; }
+.gauge { padding: 11px 16px 13px; border-top: 1px solid var(--line); background: var(--panel-2); min-width: 0; }
+.gauge-top { display: grid; grid-template-columns: minmax(140px, 260px) minmax(0, 1fr); gap: 4px 18px; align-items: center; }
+.bar { display: flex; height: 8px; border-radius: 999px; overflow: hidden; background: var(--line); }
 .bar span { display: block; min-width: 2px; transition: flex-grow 200ms cubic-bezier(.2,.6,.2,1); }
-.bar .s-resolved { background: var(--ok); }
-.bar .s-claimed  { background: var(--accent); }
-.bar .s-frontier { background: color-mix(in srgb, var(--accent) 45%, var(--panel)); }
-.bar .s-blocked  { background: var(--warn); }
-.bar .s-scoped   { background: var(--scope); }
-.bar-key { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.bar .s-resolved, .stage-bar .s-resolved { background: var(--ok); }
+.bar .s-claimed,  .stage-bar .s-claimed  { background: var(--accent); }
+.bar .s-frontier, .stage-bar .s-frontier { background: color-mix(in srgb, var(--accent) 45%, var(--panel)); }
+.bar .s-blocked,  .stage-bar .s-blocked  { background: var(--warn); }
+.bar .s-scoped,   .stage-bar .s-scoped   { background: var(--scope); }
+.bar-key { display: flex; flex-wrap: wrap; gap: 2px 14px; }
 .bar-key li { display: flex; align-items: baseline; gap: 6px; font-size: 11.5px; color: var(--muted); }
 .bar-key .dot { width: 7px; height: 7px; border-radius: 2px; align-self: center; flex: none; }
 .bar-key b { font-family: var(--mono); font-size: 12px; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
-.gauge-foot { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line-2); display: grid; gap: 6px; }
+.gauge-foot { margin-top: 9px; padding-top: 9px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 4px 22px; }
 .fact { display: flex; align-items: baseline; gap: 8px; font-size: 11.5px; color: var(--muted); }
 .fact b { font-family: var(--mono); font-size: 12px; color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
 .fact .lead { color: var(--ink-2); }
@@ -240,31 +246,55 @@ section, .panel { background: var(--panel); border: 1px solid var(--line); borde
 
 /* ----------------------------------------------------------------- board */
 .board { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px; align-items: flex-start; }
-.column { display: flex; flex-direction: column; min-width: 0; background: var(--panel-2); border: 1px solid var(--line); border-radius: var(--r-3); }
-.column-head { display: flex; align-items: center; gap: 6px; padding: 7px 9px; border-bottom: 1px solid var(--line); }
+.column { display: flex; flex-direction: column; min-width: 0; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-3); }
+.column-head { display: flex; align-items: center; gap: 6px; padding: 7px 9px; border-bottom: 1px solid var(--line); background: var(--panel-2); border-radius: var(--r-3) var(--r-3) 0 0; }
 .column-head .dot { width: 7px; height: 7px; border-radius: 2px; flex: none; }
 .column-head h3 { font-size: 11.5px; font-weight: 600; color: var(--ink-2); white-space: nowrap; }
 .column-head .n { margin-left: auto; font-family: var(--mono); font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
-.column-list { display: grid; gap: 6px; padding: 6px; }
-.column-more { margin: 0 6px 6px; width: calc(100% - 12px); justify-content: center; }
+.column-list { display: grid; gap: 0; }
+.column-more { margin: 0; width: 100%; justify-content: center; border: 0; border-top: 1px solid var(--line); border-radius: 0 0 var(--r-3) var(--r-3); background: transparent; }
+.column-more:hover { background: var(--panel-3); }
 .column.is-empty { background: transparent; border-style: dashed; }
 .column.is-empty .column-head { border-bottom: 0; }
 .column-empty { padding: 0 9px 8px; font-size: 11px; color: var(--faint); line-height: 1.4; }
 
+/* Rows, not cards. A bordered rounded box for every item inside a bordered
+   rounded lane inside a bordered rounded section is three frames around one
+   sentence — the stamped-out look, and it costs 3px of padding per side that
+   the text wanted. Hairlines separate; the lane already frames. */
 .card {
-  display: block; width: 100%; text-align: left; cursor: pointer;
-  background: var(--panel); border: 1px solid var(--line);
-  border-radius: var(--r-2); padding: 7px 9px;
-  transition: background 80ms linear, border-color 80ms linear;
+  position: relative; display: block; width: 100%; text-align: left;
+  background: transparent; border: 0; border-top: 1px solid var(--line);
+  padding: 7px 9px;
+  transition: background 80ms linear;
 }
-.card:hover { background: var(--panel-2); border-color: var(--line-2); }
-/* Selection earns the accent because it is a state. Resting state does not:
-   the lane heading and the badge already say what the ticket is. */
-.card[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent-line); box-shadow: inset 2px 0 0 var(--accent); }
-.card.is-linked { border-color: var(--accent-line); }
+.card:first-child { border-top: 0; }
+.card:hover { background: var(--panel-2); }
+/* Selection is a fill, never a stripe down one edge of a rounded box. */
+.card[aria-pressed="true"] { background: var(--accent-soft); }
+.card.is-linked { background: color-mix(in srgb, var(--accent-soft) 50%, transparent); }
 .card-title { font-size: 12.5px; font-weight: 550; line-height: 1.35; color: var(--ink); display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .card-meta { margin-top: 4px; display: flex; align-items: center; gap: 5px; flex-wrap: wrap; font-size: 10.5px; color: var(--muted); }
 .card-gist { margin-top: 4px; font-size: 11px; color: var(--muted); line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* A prerequisite named, not counted. "Waits on 3" is a dead end; three
+   reachable names are the tree, in the place the reader is already looking. */
+.refs { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.ref {
+  display: inline-flex; align-items: center; gap: 4px; cursor: pointer;
+  background: var(--panel-2); border: 1px solid var(--line); border-radius: var(--r-1);
+  padding: 0 5px; height: 17px; font-family: var(--mono); font-size: 10px;
+  color: var(--ink-2); white-space: nowrap; max-width: 22ch;
+  transition: background 80ms linear, border-color 80ms linear;
+}
+.ref:hover { background: var(--accent-soft); border-color: var(--accent-line); color: var(--accent-ink); }
+.ref .dot { width: 5px; height: 5px; border-radius: 50%; flex: none; }
+.ref .nm { overflow: hidden; text-overflow: ellipsis; }
+.ref.more { font-family: inherit; font-size: 10.5px; color: var(--muted); }
+/* A chip that names something rather than going somewhere. It must not
+   offer a pointer it cannot honour. */
+span.ref { cursor: default; max-width: 30ch; overflow: hidden; text-overflow: ellipsis; }
+span.ref:hover { background: var(--panel-2); border-color: var(--line); color: var(--ink-2); }
 
 /* ------------------------------------------------------------- badges */
 .badge {
@@ -280,37 +310,71 @@ section, .panel { background: var(--panel); border: 1px solid var(--line); borde
 .badge.scope  { color: var(--scope); background: var(--scope-soft); border-color: var(--scope-line); }
 .badge.mono   { font-family: var(--mono); font-size: 10px; }
 
-/* ------------------------------------------------------- work: threads */
+/* --------------------------------------------------------- work: tree */
+/* The matrix was tried under the detail rail, to use the empty right column.
+   It cannot live there: a sticky panel paints over whatever follows it in the
+   same column, so the rail covered the matrix on every scroll. The fixes are
+   worse than the problem — drop sticky, or nest a second scrollbar — and the
+   matrix reads better at full width anyway, where its cells stay legible. */
 .work { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 400px); gap: 12px; align-items: start; }
 .threads { padding: 0 0 4px; }
 .stage { border-top: 1px solid var(--line); }
 .stage:first-child { border-top: 0; }
-.stage-head { display: flex; align-items: baseline; gap: 8px; padding: 9px 12px 5px; }
-.stage-index { font-family: var(--mono); font-size: 10.5px; color: var(--faint); }
-.stage-head h3 { font-size: 11.5px; font-weight: 600; color: var(--ink-2); }
-.stage-head .hint { font-size: 11px; color: var(--faint); }
-.stage-list { position: relative; padding: 0 12px 10px 30px; display: grid; gap: 4px; }
-.stage-list::before { content: ""; position: absolute; left: 15px; top: 2px; bottom: 12px; width: 1px; background: var(--line-2); }
-.thread {
-  position: relative; display: block; width: 100%; text-align: left; cursor: pointer;
-  background: transparent; border: 1px solid transparent; border-radius: var(--r-2); padding: 6px 8px;
-  transition: background 80ms linear, border-color 80ms linear;
+.stage-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 2px 10px; align-items: center; padding: 11px 12px 8px; }
+.stage-n {
+  grid-row: 1 / span 2; width: 24px; height: 24px; display: grid; place-items: center;
+  border-radius: 50%; border: 1px solid var(--line-2); background: var(--panel-2);
+  font-family: var(--mono); font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums;
 }
-.thread::before {
-  content: ""; position: absolute; left: -19px; top: 10px; width: 9px; height: 9px; border-radius: 50%;
-  background: var(--panel); border: 2px solid var(--line-2);
+.stage.has-work .stage-n { border-color: var(--accent-line); background: var(--accent-soft); color: var(--accent-ink); }
+.stage-head h3 { grid-column: 2; font-size: 12px; font-weight: 600; color: var(--ink); letter-spacing: -.005em; }
+.stage-facts { grid-column: 2; display: flex; gap: 2px 8px; flex-wrap: wrap; font-size: 11px; color: var(--muted); }
+.stage-facts .sep { color: var(--line-2); }
+.stage-facts b { font-family: var(--mono); font-size: 11.5px; font-weight: 600; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+/* Each stage carries its own composition bar — the same reading as the map
+   gauge, at stage scale. It is what makes a stage recognisable at a glance
+   instead of another heading in a stack of headings. */
+.stage-bar { grid-row: 1 / span 2; grid-column: 3; display: flex; width: 76px; height: 5px; border-radius: 999px; overflow: hidden; background: var(--line); }
+.stage-bar span { display: block; }
+.stage-list { padding: 0 12px 10px; display: grid; gap: 0; }
+.trow {
+  position: relative; display: grid; grid-template-columns: 11px minmax(0, 1fr);
+  gap: 0 8px; width: 100%; text-align: left;
+  background: transparent; border: 0; border-top: 1px solid var(--line);
+  padding: 6px 6px 7px 2px;
+  transition: background 80ms linear;
 }
-.thread[data-state="resolved"]::before { border-color: var(--ok); background: var(--ok); }
-.thread[data-state="claimed"]::before  { border-color: var(--accent); background: var(--accent); }
-.thread[data-state="frontier"]::before { border-color: var(--accent); background: var(--panel); }
-.thread[data-state="blocked"]::before  { border-color: var(--warn); background: var(--panel); }
-.thread[data-state="scoped"]::before   { border-color: var(--scope); background: var(--scope-soft); }
-.thread:hover { background: var(--panel-2); border-color: var(--line); }
-.thread[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent-line); }
-.thread.is-linked { background: color-mix(in srgb, var(--accent-soft) 55%, transparent); }
-.thread-title { font-size: 12.5px; font-weight: 550; line-height: 1.35; }
-.thread-meta { margin-top: 3px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 10.5px; color: var(--muted); }
-.thread-sub { margin-top: 3px; font-size: 11.5px; color: var(--muted); line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.trow:first-child { border-top: 0; }
+.trow:hover { background: var(--panel-2); }
+.trow[aria-pressed="true"] { background: var(--accent-soft); }
+/* Hovering anywhere lights the whole chain this ticket sits on, across every
+   stage at once. That is the dependency structure — shown on demand, so it
+   never has to be frozen into the layout as indentation. */
+.trow.is-linked { background: color-mix(in srgb, var(--accent-soft) 55%, transparent); }
+.trow.is-up .tmark { box-shadow: 0 0 0 3px var(--accent-soft); }
+.trow.is-down .tmark { box-shadow: 0 0 0 3px var(--ok-soft); }
+.tmark {
+  grid-row: 1 / span 3; width: 9px; height: 9px; margin-top: 4px; align-self: start;
+  border-radius: 50%; background: var(--panel); border: 2px solid var(--line-2); box-sizing: border-box;
+}
+.trow[data-state="resolved"] .tmark { border-color: var(--ok); background: var(--ok); }
+.trow[data-state="claimed"] .tmark  { border-color: var(--accent); background: var(--accent); }
+.trow[data-state="frontier"] .tmark { border-color: var(--accent); background: var(--panel); }
+.trow[data-state="blocked"] .tmark  { border-color: var(--warn); background: var(--panel); }
+.trow[data-state="scoped"] .tmark   { border-color: var(--scope); background: var(--scope-soft); }
+/* One row, one primary target: the title button is stretched across the row
+   so the whole row is clickable, and the reference chips sit above it. A
+   button nested inside another button is invalid and swallows its own
+   clicks — this is the same affordance without that. */
+.t-open, .c-open { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; display: block; min-width: 0; }
+.t-open::after, .c-open::after { content: ""; position: absolute; inset: 0; }
+.t-open:focus-visible, .c-open:focus-visible { outline: none; }
+.t-open:focus-visible::after, .c-open:focus-visible::after { outline: 2px solid var(--accent); outline-offset: -2px; }
+.ref, .dec-more { position: relative; z-index: 1; }
+.t-title { font-size: 12.5px; font-weight: 550; line-height: 1.35; color: var(--ink); }
+.t-meta { margin-top: 3px; display: flex; align-items: center; gap: 4px 7px; flex-wrap: wrap; font-size: 10.5px; color: var(--muted); }
+.t-meta .sep { color: var(--line-2); }
+.t-sub { margin-top: 2px; font-size: 11.5px; color: var(--muted); line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
 /* --------------------------------------------------------- detail rail */
 .detail { position: sticky; top: calc(var(--chrome) + 12px); max-height: calc(100vh - var(--chrome) - 24px); overflow: auto; }
@@ -331,6 +395,9 @@ section, .panel { background: var(--panel); border: 1px solid var(--line); borde
 .outline li span:first-child { flex: 1 1 auto; min-width: 0; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .outline li b { font-family: var(--mono); font-size: 10.5px; font-weight: 500; color: var(--faint); font-variant-numeric: tabular-nums; }
 .rel { display: grid; gap: 3px; }
+.path { display: grid; gap: 3px; }
+.path li { display: grid; grid-template-columns: 1.6ch minmax(0, 1fr); gap: 7px; align-items: center; }
+.path li .step { font-family: var(--mono); font-size: 10px; color: var(--faint); text-align: right; font-variant-numeric: tabular-nums; }
 .rel-item {
   display: flex; align-items: center; gap: 6px; width: 100%; text-align: left; cursor: pointer;
   background: var(--panel-2); border: 1px solid var(--line); border-radius: var(--r-2); padding: 4px 7px;
@@ -347,14 +414,18 @@ section, .panel { background: var(--panel); border: 1px solid var(--line); borde
 .detail-empty p { font-size: 12px; max-width: 30ch; text-wrap: pretty; }
 
 /* ---------------------------------------------------------- dep matrix */
-.matrix-wrap { padding: 10px 12px 12px; overflow: auto; }
+.matrix-wrap { padding: 10px 12px 12px; overflow: auto; container-type: inline-size; }
+/* In a narrow container the row labels give way, never the cells — squeezing
+   the grid is what made the column numbers collide in the first place. */
+@container (max-width: 620px) { table.matrix th.row { max-width: 168px; } }
+@container (max-width: 460px) { table.matrix th.row { max-width: 116px; } }
 table.matrix { border-collapse: separate; border-spacing: 0; font-variant-numeric: tabular-nums; }
 table.matrix caption { caption-side: top; text-align: left; font-size: 11.5px; color: var(--muted); padding-bottom: 8px; text-wrap: pretty; }
 table.matrix th, table.matrix td { padding: 0; font-weight: 400; }
 table.matrix thead th.corner { position: sticky; left: 0; z-index: 2; background: var(--panel); }
 table.matrix th.col {
-  width: var(--cell); height: 24px; vertical-align: bottom; padding-bottom: 3px;
-  font-family: var(--mono); font-size: 9.5px; color: var(--faint); text-align: center;
+  width: var(--cell); min-width: var(--cell); height: 24px; vertical-align: bottom; padding-bottom: 3px;
+  font-family: var(--mono); font-size: 9.5px; letter-spacing: -.03em; color: var(--faint); text-align: center;
 }
 table.matrix th.row {
   position: sticky; left: 0; z-index: 1; background: var(--panel);
@@ -369,7 +440,7 @@ table.matrix th.row .rowbtn:hover { background: var(--panel-2); color: var(--ink
 table.matrix th.row .idx { font-family: var(--mono); font-size: 9.5px; color: var(--faint); width: 2ch; text-align: right; flex: none; }
 table.matrix th.row .dot { width: 7px; height: 7px; border-radius: 50%; flex: none; }
 table.matrix th.row .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-table.matrix td.cell { width: var(--cell); height: var(--cell); text-align: center; vertical-align: middle; position: relative; }
+table.matrix td.cell { width: var(--cell); min-width: var(--cell); height: var(--cell); text-align: center; vertical-align: middle; position: relative; }
 table.matrix td.cell::before {
   content: ""; position: absolute; inset: 0; border-right: 1px solid var(--line);
   border-bottom: 1px solid var(--line); pointer-events: none;
@@ -381,17 +452,80 @@ table.matrix td.cell::before {
 .mk.self { width: 7px; height: 7px; border-radius: 50%; }
 td.cell.is-diag { background: color-mix(in srgb, var(--panel-2) 70%, transparent); }
 td.cell.is-cycle { background: var(--bad-soft); }
-td.cell.hot { background: var(--accent-soft); }
-tr.mrow.hot th.row { background: var(--accent-soft); }
-tr.mrow.sel th.row { background: var(--accent-soft); box-shadow: inset 2px 0 0 var(--accent); }
+/* Crosshair. Without it you count cells with a fingertip to find out which
+   column a mark sits in — the one thing a matrix must make free. */
+td.cell.hot, th.col.hot, td.tot.hot { background: var(--accent-soft); }
+th.col.hot, td.tot.hot { color: var(--accent-ink); }
+tr.mrow.hot th.row, tr.mrow.hot td.tot { background: var(--accent-soft); }
+tr.mrow.sel th.row { background: var(--accent-soft); }
+tr.mrow.sel th.row .nm { color: var(--accent-ink); }
+/* Stage bands. Rows are already in stage order; ruling the boundary makes
+   the layering visible in the matrix instead of only in the tree. */
+tr.mrow.band th.row, tr.mrow.band td { border-top: 1px solid var(--line-2); }
+th.col.band, td.cell.band { box-shadow: inset 1px 0 0 var(--line-2); }
+table.matrix td.tot, table.matrix th.tot {
+  font-family: var(--mono); font-size: 10px; color: var(--muted); text-align: center;
+  padding: 0 4px; min-width: 3.2ch; font-variant-numeric: tabular-nums;
+}
+table.matrix td.tot.zero, table.matrix td.foot.zero { color: var(--line-2); }
+table.matrix td.foot { font-family: var(--mono); font-size: 10px; color: var(--muted); text-align: center; font-variant-numeric: tabular-nums; }
+table.matrix td.foot.peak { color: var(--accent-ink); font-weight: 600; }
+table.matrix tfoot th.row { font-size: 10.5px; color: var(--faint); padding-left: 4px; }
 .matrix-foot { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 10px; font-size: 11px; color: var(--muted); align-items: center; }
 .matrix-foot .k { display: inline-flex; align-items: center; gap: 5px; }
-.matrix-readout { min-height: 18px; margin-top: 8px; font-size: 11.5px; color: var(--ink-2); }
+.matrix-readout { min-height: 34px; margin-top: 8px; font-size: 11.5px; color: var(--ink-2); line-height: 1.5; text-wrap: pretty; }
 .matrix-readout em { font-style: normal; color: var(--muted); }
+.matrix-readout b { font-weight: 600; }
+
+/* ------------------------------------------------------------- decisions */
+.dec-grid { column-width: 400px; column-gap: 30px; padding: 4px 14px 12px; }
+.dec-grid .dec { break-inside: avoid; }
+.dec {
+  position: relative; display: grid; grid-template-columns: 2.2ch minmax(0, 1fr); gap: 0 9px;
+  width: 100%; text-align: left; background: none; border: 0;
+  border-top: 1px solid var(--line); padding: 9px 4px 10px 0;
+  transition: background 80ms linear;
+}
+.dec:hover { background: var(--panel-2); }
+.dec.is-linked { background: color-mix(in srgb, var(--accent-soft) 50%, transparent); }
+.dec-n { grid-row: 1 / span 5; font-family: var(--mono); font-size: 10.5px; color: var(--faint); text-align: right; line-height: 18px; font-variant-numeric: tabular-nums; }
+/* A decision has a shape: this subject, resolved to that choice. Printing
+   the whole line in bold throws the shape away and leaves a heading. */
+.dec-head { font-size: 12.5px; line-height: 1.4; color: var(--muted); overflow-wrap: anywhere; }
+.dec-head .choice { color: var(--ink); font-weight: 600; }
+.dec-head .arrow { color: var(--faint); padding: 0 2px; }
+.dec-head code, .ctx-text code { font-family: var(--mono); font-size: .88em; background: var(--panel-2); border: 1px solid var(--line); border-radius: 3px; padding: 0 3px; }
+.ctx-text a { color: var(--accent-ink); text-underline-offset: 2px; }
+.inline-ref { display: inline-flex; align-items: baseline; gap: 4px; background: none; border: 0; padding: 0; cursor: pointer; font: inherit; color: var(--accent-ink); }
+.inline-ref:hover { text-decoration: underline; text-underline-offset: 2px; }
+.inline-ref .dot { width: 5px; height: 5px; border-radius: 50%; align-self: center; }
+.dead-ref { color: var(--muted); text-decoration: underline dotted; text-underline-offset: 2px; }
+.dec:hover .c-open .dec-head .choice { color: var(--accent-ink); }
+.dec-prov { margin-top: 4px; display: flex; align-items: center; gap: 5px; flex-wrap: wrap; font-size: 10.5px; color: var(--muted); }
+.dec-prov .dot { width: 6px; height: 6px; border-radius: 50%; flex: none; }
+.dec-prov .via { color: var(--faint); }
+.dec-prov .num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.dec-gist { margin-top: 4px; font-size: 11.5px; color: var(--muted); line-height: 1.5; text-wrap: pretty; overflow-wrap: anywhere; }
+.dec-gist.clamp { display: -webkit-box; -webkit-line-clamp: 4; line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.dec-more { justify-self: start; margin-top: 3px; background: none; border: 0; padding: 0; cursor: pointer; font-size: 11px; color: var(--accent-ink); }
+.dec-more:hover { text-decoration: underline; text-underline-offset: 2px; }
+.dec-sum { display: flex; gap: 4px 12px; flex-wrap: wrap; padding: 9px 14px 2px; font-size: 11.5px; color: var(--muted); }
+.dec-sum b { font-family: var(--mono); font-size: 12px; color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
 
 /* --------------------------------------------------------------- context */
-.context { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+/* Grid items stretch to the tallest row by default, so one long panel gave
+   three collapsed neighbours a thousand pixels of empty box each. */
+.context { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; align-items: start; }
 .context > .panel { min-width: 0; }
+.ctx-item { display: grid; gap: 3px; padding: 7px 0; border-top: 1px solid var(--line); }
+.ctx-item:first-of-type { border-top: 0; padding-top: 2px; }
+.ctx-text { font-size: 12px; line-height: 1.5; color: var(--ink-2); text-wrap: pretty; overflow-wrap: anywhere; }
+.ctx-text .why { color: var(--muted); }
+.ctx-tags { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+.ctx-note { font-size: 10.5px; color: var(--faint); display: inline-flex; align-items: center; gap: 4px; }
+.ctx-note svg { width: 11px; height: 11px; }
+.ctx-sum { font-size: 11.5px; color: var(--muted); padding-bottom: 4px; text-wrap: pretty; }
+.ctx-sum b { font-family: var(--mono); font-size: 12px; color: var(--ink); font-weight: 600; }
 .ctx-head { display: flex; align-items: center; gap: 8px; padding: 9px 12px; cursor: pointer; list-style: none; }
 .ctx-head::-webkit-details-marker { display: none; }
 .ctx-head h2 { font-size: 12.5px; font-weight: 600; }
@@ -405,12 +539,6 @@ details[open] > .ctx-head .chev { rotate: 90deg; }
 .ctx-body li::before { content: ""; position: absolute; left: 3px; top: 8px; width: 4px; height: 4px; border-radius: 50%; background: var(--line-2); }
 .ctx-body.fog li::before { background: transparent; border: 1px solid var(--line-2); width: 6px; height: 6px; left: 2px; top: 7px; opacity: .9; }
 .ctx-body.scope li::before { background: var(--scope-line); }
-.dec-item { display: grid; gap: 2px; padding: 6px 0; border-top: 1px dashed var(--line); }
-.dec-item:first-child { border-top: 0; padding-top: 0; }
-.dec-link { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; background: none; border: 0; padding: 0; cursor: pointer; color: var(--ink); text-align: left; }
-.dec-link:hover { color: var(--accent-ink); text-decoration: underline; text-underline-offset: 2px; }
-.dec-link > span { min-width: 0; overflow-wrap: anywhere; }
-.dec-gist { font-size: 11.5px; color: var(--muted); line-height: 1.45; }
 
 /* ---------------------------------------------------- states / dialogs */
 .notice { padding: 12px 14px; display: grid; gap: 8px; }
@@ -455,7 +583,7 @@ kbd {
 .md code { font-family: var(--mono); font-size: 11.5px; background: var(--panel-2); border: 1px solid var(--line); border-radius: 3px; padding: 0 3px; }
 .md pre { margin: 0 0 10px; padding: 10px 12px; background: var(--panel-2); border: 1px solid var(--line); border-radius: var(--r-2); overflow-x: auto; }
 .md pre code { background: none; border: 0; padding: 0; font-size: 11.5px; line-height: 1.55; }
-.md blockquote { margin: 0 0 10px; padding: 2px 0 2px 12px; border-left: 2px solid var(--accent-line); color: var(--muted); }
+.md blockquote { margin: 0 0 10px; padding: 2px 0 2px 12px; border-left: 2px solid var(--line-2); color: var(--muted); }
 .md hr { border: 0; border-top: 1px solid var(--line); margin: 16px 0; }
 .md .tbl { overflow-x: auto; margin: 0 0 12px; border: 1px solid var(--line); border-radius: var(--r-2); }
 .md table { border-collapse: collapse; width: 100%; font-size: 12px; }
@@ -471,7 +599,7 @@ kbd {
 }
 @media (max-width: 900px) {
   .orient { grid-template-columns: 1fr; }
-  .gauge { border-left: 0; border-top: 1px solid var(--line); }
+  .gauge-top { grid-template-columns: minmax(0, 1fr); }
   main { padding: 12px; }
 }
 @media (max-width: 640px) {
@@ -574,20 +702,23 @@ kbd {
 
   <div class="stack" id="app" hidden>
 
-    <section class="orient">
+    <section class="orient" aria-labelledby="orient-title">
+      <div class="sec-head">
+        <h2 id="orient-title">Destination</h2>
+      </div>
       <div class="dest">
-        <p class="eyebrow">Destination</p>
-        <p id="destination" style="margin-top:6px"></p>
-        <div class="chain" id="chain" hidden>
-          <p class="eyebrow">Longest remaining chain</p>
-          <div class="chain-items" id="chain-items"></div>
-        </div>
+        <p id="destination"></p>
       </div>
       <div class="gauge">
-        <p class="eyebrow">Map progress</p>
-        <div class="bar" id="bar" role="img" aria-label="Ticket states"></div>
-        <ul class="bar-key" id="bar-key"></ul>
+        <div class="gauge-top">
+          <div class="bar" id="bar" role="img" aria-label="Ticket states"></div>
+          <ul class="bar-key" id="bar-key"></ul>
+        </div>
         <div class="gauge-foot" id="gauge-foot"></div>
+      </div>
+      <div class="chain" id="chain" hidden>
+        <p class="eyebrow">Longest remaining chain</p>
+        <div class="chain-items" id="chain-items"></div>
       </div>
     </section>
 
@@ -596,7 +727,7 @@ kbd {
     <section aria-labelledby="board-title">
       <div class="sec-head">
         <h2 id="board-title">Ticket board</h2>
-        <span class="hint">Grouped by derived state. Empty lanes stay visible so the shape of the map is honest.</span>
+        <span class="hint">By derived state.</span>
       </div>
       <div class="board" id="board"></div>
     </section>
@@ -616,7 +747,7 @@ kbd {
     <section id="deps" aria-labelledby="deps-title">
       <div class="sec-head">
         <h2 id="deps-title">Dependency matrix</h2>
-        <span class="hint">Rows are ordered by stage, so every mark sits below the diagonal unless the map has a cycle.</span>
+        <span class="hint">A mark above the diagonal is a cycle.</span>
         <div class="right">
           <button class="chip" id="trans-toggle" type="button" aria-pressed="false"><span class="dot" style="background:transparent;border:1px solid var(--accent)"></span>Indirect</button>
         </div>
@@ -624,10 +755,18 @@ kbd {
       <div class="matrix-wrap" id="matrix-wrap"></div>
     </section>
 
+    <section id="decisions" aria-labelledby="decisions-title">
+      <div class="sec-head">
+        <h2 id="decisions-title">Decisions so far</h2>
+        
+      </div>
+      <div id="decisions-body"></div>
+    </section>
+
     <div class="context" id="context"></div>
 
     <p style="font-size:11px;color:var(--faint);text-align:center;padding:4px 0 8px;text-wrap:pretty">
-      Read-only projection. Nothing on this page writes to the map &mdash; edit <code class="mono">map.md</code> or the ticket files, then reload.
+      Read-only &mdash; edit <code class="mono">map.md</code> or the tickets, then reload.
     </p>
   </div>
 </main>
@@ -690,7 +829,7 @@ kbd {
         <p>Any Wayfinder map kept as local Markdown: a <code>map.md</code> carrying <code>## Destination</code>, <code>## Notes</code>, <code>## Decisions so far</code>, <code>## Not yet specified</code> and <code>## Out of scope</code>, plus one file per ticket in <code>issues/</code> with a <code>Type</code>, <code>Status</code>, <code>Claimed by</code> and <code>Blocked by</code> preamble and a <code>## Question</code>.</p>
         <p>Everything shown is derived at load time. The page holds no state of its own, writes nothing back, and is not a second issue tracker &mdash; the Markdown stays the only record.</p>
         <h3>Reading the matrix</h3>
-        <p>Scan a <strong>row</strong> to see what a ticket waits on. Scan a <strong>column</strong> to see what a ticket unlocks &mdash; a dense column is a shared prerequisite holding up several decisions at once. A filled mark is a direct blocking edge; a green one is already satisfied. A mark on or above the diagonal means the map contains a cycle.</p>
+        <p>Scan a <strong>row</strong> to see what a ticket waits on. Scan a <strong>column</strong> to see what a ticket unlocks &mdash; a dense column is a shared prerequisite holding up several decisions at once. A filled mark is a direct blocking edge; a green one is already satisfied. A mark above the diagonal means the map contains a cycle.</p>
       </div>
     </div>
   </div>
@@ -708,7 +847,7 @@ const ui = {};
 for (const id of ["title","tag","source","watch","reload","theme","help-open","choose","files","search",
   "state-chips","mode-chips","count","clear","health","health-text","skeleton","error","error-text","error-cmd",
   "app","destination","chain","chain-items","bar","bar-key","gauge-foot","next","board","threads","threads-hint",
-  "detail","deps","matrix-wrap","trans-toggle","context","reader","reader-title","reader-badges","reader-body",
+  "detail","deps","matrix-wrap","trans-toggle","decisions-body","context","reader","reader-title","reader-badges","reader-body",
   "reader-close","integrity","integrity-body","integrity-close","help","help-close","main"]) {
   ui[id.replace(/-(\w)/g, (_, c) => c.toUpperCase())] = $(id);
 }
@@ -1111,6 +1250,44 @@ function analyze(tickets) {
   }
   for (const t of tickets) t.cyclic = t.upstream.has(t.key);
 
+  // Everything downstream, not only the next hop. "Unlocks 2" undersells a
+  // ticket whose two dependents gate nine more; the blast radius is the
+  // number that ranks work honestly.
+  for (const t of tickets) {
+    const seen = new Set();
+    const queue = [...t.unlocks];
+    while (queue.length) {
+      const k = queue.pop();
+      if (seen.has(k)) continue;
+      seen.add(k);
+      const d = byKey.get(k);
+      if (d) for (const next of d.unlocks) if (!seen.has(next)) queue.push(next);
+    }
+    t.downstream = seen;
+  }
+
+  // The longest run of still-open prerequisites in front of each ticket.
+  // This counts tickets, not effort — the run says how many must resolve in
+  // order, and says nothing about how hard any of them is. Under the
+  // one-ticket-per-session rule that count is the ordering floor, which is
+  // the honest claim and the only one made anywhere on the page. Walked in
+  // depth order rather than recursively, because every blocker is strictly
+  // shallower than the ticket it blocks, so each answer is final before it
+  // is read.
+  const byDepth = [...tickets].sort((a, b) => a.depth - b.depth);
+  for (const t of byDepth) t.lead = [];
+  for (const t of byDepth) {
+    if (t.cyclic) continue;
+    let best = [];
+    for (const k of t.pending) {
+      const b = byKey.get(k);
+      if (!b || b.cyclic) continue;
+      const run = [...b.lead, b];
+      if (run.length > best.length) best = run;
+    }
+    t.lead = best;
+  }
+
   return byKey;
 }
 
@@ -1227,6 +1404,50 @@ function typeBadge(t) {
 }
 const dot = (state) => el("span", { class: "dot", style: `background:${STATE_COLOR[state]}` });
 
+// The type as quiet prose rather than a bordered chip. A chip on every row
+// of every list is chrome: it draws the eye fourteen times to tell it the
+// same unremarkable thing. Reserve the badge treatment for state, which is
+// the axis the reader is actually scanning.
+function typeText(t) {
+  if (!t.type) return el("span", { class: "mono", style: "color:var(--warn)", title: "No Type declared on the ticket", text: "untyped" });
+  // "task" is the unmarked type — it means no special handling, so printing
+  // it on every row tells the reader nothing fourteen times over.
+  if (t.type === "task") return null;
+  return el("span", { title: TYPE[t.type].note, text: TYPE[t.type].label.toLowerCase() });
+}
+
+// A reference the reader can actually follow. "Waits on 3" is a dead end;
+// three chips that resolve to names on hover and select on click are the
+// dependency graph, delivered where the eye already is. Wayfinder's
+// refer-by-name rule survives: the number is the handle, the name rides in
+// the tooltip and lands in the detail rail on click.
+function refChip(key, kind) {
+  const t = model.byKey.get(key);
+  if (!t) return el("span", { class: "ref", title: `No ticket in this folder answers to "${key}"` }, "?");
+  return el("button", {
+    class: "ref", type: "button", "data-ticket": t.key,
+    title: `${kind || "Prerequisite"} · ${nameOf(t)} — ${STATE[t.state].label}`,
+    onclick: (event) => { event.stopPropagation(); selectTicket(t.key, true); },
+    onmouseenter: () => linkViews(t.key),
+    onmouseleave: () => linkViews(null),
+  }, dot(t.state), el("span", { class: "nm", text: t.num || t.slug }));
+}
+function refList(keys, max, kind) {
+  const wrap = el("span", { class: "refs" });
+  for (const k of keys.slice(0, max)) wrap.append(refChip(k, kind));
+  if (keys.length > max) wrap.append(el("span", { class: "ref more", title: keys.slice(max).map((k) => nameOf(model.byKey.get(k) || { title: k })).join("\n"), text: `+${keys.length - max}` }));
+  return wrap;
+}
+
+// How the decision was reached, read off the ticket's type. This is the one
+// thing the map line cannot say and the workflow makes precise.
+const PROVENANCE = {
+  grilling:  "argued out with you",
+  prototype: "settled against an artefact",
+  research:  "verified by an agent",
+  task:      "fell out of the work",
+};
+
 // Wayfinder's "refer by name" rule: never a bare id in anything a human
 // reads. The number rides inside the name, it never stands in for it.
 function nameOf(t) { return t.title; }
@@ -1239,6 +1460,7 @@ function render() {
   renderBoard();
   renderThreads();
   renderMatrix();
+  renderDecisions();
   renderContext();
   renderDetail();
   renderCount();
@@ -1289,7 +1511,7 @@ function renderGauge() {
     `· ${model.tickets.filter((t) => t.resolved).length} tickets resolved`,
     "Entries under Decisions so far, against the tickets actually closed"));
   if (open.length) {
-    foot.append(fact("sequential steps remain", chain.length, chain.length === 1 ? "on the longest chain" : "on the longest chain",
+    foot.append(fact(chain.length === 1 ? "sequential step remains" : "sequential steps remain", chain.length, "on the longest chain",
       "The longest run of unresolved decisions that must happen in order"));
   }
   const agentReady = model.tickets.filter((t) => t.frontier && t.mode === "afk").length;
@@ -1332,14 +1554,12 @@ function renderNext() {
 
   if (!model.tickets.length) {
     box.classList.add("is-idle");
-    box.append(head("idle", "No tickets found"),
-      el("p", { class: "next-note", text: "The map has no ticket files under issues/ yet. Chart the frontier first, then create the tickets you can specify now." }));
+    box.append(head("idle", "No tickets found", "nothing under issues/"));
     return;
   }
   if (!open.length) {
     box.classList.add("is-done");
-    box.append(head("done", "The map is clear"),
-      el("p", { class: "next-note", text: "Every ticket is resolved or ruled out of scope, so there is nothing left to decide. Wayfinder hands off here rather than building: take the linked decisions into /to-spec, which collapses them into a buildable plan." }));
+    box.append(head("done", "The map is clear", "hand off to /to-spec"));
     return;
   }
   if (!frontier.length) {
@@ -1351,9 +1571,9 @@ function renderNext() {
     if (blocked.length) {
       const nearest = blocked[0];
       box.append(el("p", { class: "next-note" },
-        "Closest to opening: ",
+        "Closest: ",
         el("button", { class: "chain-step", type: "button", onclick: () => selectTicket(nearest.key, true) }, dot(nearest.state), el("span", { text: nameOf(nearest) })),
-        ` — ${plural(nearest.pending.length, "prerequisite")} still open of ${nearest.blockers.length}.`));
+        ` — ${nearest.pending.length} of ${nearest.blockers.length} still open`));
     }
     return;
   }
@@ -1362,8 +1582,8 @@ function renderNext() {
   const research = frontier.filter((t) => t.type === "research").length;
   const serial = frontier.length - research;
   const guidance = research
-    ? `${plural(research, "research ticket")} can run in parallel${serial ? `; the other ${serial} resolve one per session` : ""}.`
-    : "Resolve one per session — only research tickets parallelise.";
+    ? `${plural(research, "research ticket")} in parallel${serial ? `, ${serial} one at a time` : ""}`
+    : "one per session";
 
   box.append(head("go", frontier.length === 1 ? "Takeable now" : `Takeable now · ${frontier.length}`, guidance));
   box.append(el("div", { class: "next-body" },
@@ -1413,51 +1633,62 @@ function renderBoard() {
 }
 function emptyLane(state) {
   return {
-    frontier: "No ticket is takeable. Either everything is claimed, blocked, or the map is clear.",
-    claimed:  "Nobody has claimed a ticket. Assigning one is how a session claims it.",
-    blocked:  "No ticket is waiting on another. Every prerequisite is satisfied.",
-    resolved: "No decision has been recorded yet.",
-    scoped:   "Nothing has been ruled out of scope.",
+    frontier: "Nothing takeable.",
+    claimed:  "Nothing claimed.",
+    blocked:  "Nothing blocked.",
+    resolved: "Nothing resolved yet.",
+    scoped:   "Nothing ruled out.",
   }[state];
 }
 
 function cardFor(t) {
-  const card = el("button", {
-    class: "card", type: "button", "data-ticket": t.key, "data-state": t.state,
+  const card = el("div", {
+    class: "card", "data-ticket": t.key, "data-state": t.state,
     "aria-pressed": String(model.selected === t.key),
-    onclick: () => selectTicket(t.key),
     onmouseenter: () => linkViews(t.key),
     onmouseleave: () => linkViews(null),
-  }, el("span", { class: "card-title", text: nameOf(t) }));
+  }, el("button", {
+    class: "c-open", type: "button", onclick: () => selectTicket(t.key),
+  }, el("span", { class: "card-title", text: nameOf(t) })));
 
-  const meta = el("span", { class: "card-meta" }, typeBadge(t));
-  if (t.state === "blocked") meta.append(el("span", { text: `${t.met}/${t.blockers.length} prerequisites met` }));
-  else if (t.state === "claimed") meta.append(el("span", { class: "mono", text: t.owner || "unassigned" }));
-  else if (t.state === "frontier") meta.append(el("span", { text: MODE[t.mode].label.toLowerCase() }));
-  else if (t.state === "resolved" && t.digest) meta.append(el("span", { class: "num", text: `${t.digest.words.toLocaleString()} words` }));
-  if (t.unlocks.length) meta.append(el("span", { text: `· unlocks ${t.unlocks.length}` }));
+  const meta = el("div", { class: "card-meta" }, typeText(t));
+  if (t.state === "blocked") {
+    meta.append(el("span", { text: "waits on" }), refList(t.pending, 3, "Still open"));
+    if (t.met) meta.append(el("span", { class: "sep", text: "·" }), el("span", { title: "Prerequisites already resolved", text: `${t.met} met` }));
+  } else if (t.state === "claimed") {
+    meta.append(el("span", { class: "mono", text: t.owner || "unassigned" }));
+  } else if (t.state === "frontier") {
+    meta.append(el("span", { text: MODE[t.mode].label.toLowerCase() }));
+  } else if (t.state === "resolved" && t.digest) {
+    meta.append(el("span", { class: "num", text: `${t.digest.words.toLocaleString()} words` }));
+  }
+  if (t.unlocks.length) {
+    meta.append(el("span", { class: "sep", text: "·" }), el("span", { text: "unlocks" }), refList(t.unlocks, 3, "Unlocked by this"));
+  }
   card.append(meta);
 
   const gist = t.gist || (t.digest && t.digest.lead) || stripInline(t.question);
-  if (gist) card.append(el("span", { class: "card-gist", text: gist }));
+  if (gist) card.append(el("div", { class: "card-gist", text: gist }));
   return card;
 }
+
+/* --------------------------------------------------------------- stages
+   Tickets grouped by how deep they sit in the dependency graph. Indentation
+   would encode the same depth but would also pick a single parent per
+   ticket, and depth counts hops, not effort — so the row names all of its
+   prerequisites instead, and hovering lights the chain across every stage.
+   ------------------------------------------------------------------------ */
+
+const byNumber = (a, b) =>
+  (a.num && b.num ? Number(a.num) - Number(b.num) : 0) || a.title.localeCompare(b.title);
 
 function renderThreads() {
   const host = clear(ui.threads);
   const visible = model.tickets.filter(matches);
-  const stages = new Map();
-  for (const t of visible) {
-    if (!stages.has(t.depth)) stages.set(t.depth, []);
-    stages.get(t.depth).push(t);
-  }
-  const depths = [...stages.keys()].sort((a, b) => a - b);
   const maxDepth = model.tickets.reduce((m, t) => Math.max(m, t.depth), 0);
-  ui.threadsHint.textContent = visible.length
-    ? `${plural(depths.length, "stage")} shown of ${maxDepth + 1}. A ticket sits one stage past its deepest prerequisite.`
-    : "";
 
   if (!visible.length) {
+    ui.threadsHint.textContent = "";
     host.append(el("div", { class: "detail-empty" }, icon("search"),
       el("p", { text: "No ticket matches this filter." }),
       el("button", { class: "btn", type: "button", onclick: resetFilter }, "Clear filter"),
@@ -1465,46 +1696,91 @@ function renderThreads() {
     return;
   }
 
-  for (const depth of depths) {
-    const list = el("div", { class: "stage-list" });
-    for (const t of stages.get(depth)) list.append(threadFor(t));
-    host.append(el("div", { class: "stage" },
-      el("div", { class: "stage-head" },
-        el("h3", { text: stageName(depth, maxDepth) }),
-        el("span", { class: "stage-index", text: plural(stages.get(depth).length, "ticket") }),
-        el("span", { class: "hint", text: stageHint(depth, maxDepth) })),
-      list));
+  const stages = new Map();
+  for (const t of visible) {
+    if (!stages.has(t.depth)) stages.set(t.depth, []);
+    stages.get(t.depth).push(t);
   }
+  const depths = [...stages.keys()].sort((a, b) => a - b);
+  ui.threadsHint.textContent = `${plural(depths.length, "stage")} of ${maxDepth + 1}`;
+
+  depths.forEach((depth, i) => {
+    const list = stages.get(depth).sort(byNumber);
+    const takeable = list.filter((t) => t.frontier).length;
+    // Only what the reader can act on. An aggregate edge count on a heading
+     // is a number with nowhere to click; the prerequisites are named, and
+     // therefore traceable, on the rows themselves.
+    const facts = el("div", { class: "stage-facts" },
+      el("span", {}, el("b", { text: String(list.length) }), list.length === 1 ? " ticket" : " tickets"));
+    if (takeable) {
+      facts.append(el("span", { class: "sep", text: "·" }),
+        el("span", { style: "color:var(--accent-ink)" }, el("b", { text: String(takeable) }), " takeable"));
+    }
+
+    const section = el("div", { class: "stage" + (takeable ? " has-work" : "") },
+      el("div", { class: "stage-head" },
+        el("span", { class: "stage-n", text: String(depth) }),
+        el("h3", { text: stageName(depth, maxDepth) }),
+        facts,
+        stageBar(list)));
+
+    const rows = el("div", { class: "stage-list" });
+    for (const t of list) rows.append(stageRow(t));
+    section.append(rows);
+    host.append(section);
+
+  });
 }
+
 function stageName(depth, max) {
   if (depth === 0) return "Foundations";
-  if (depth === max && max > 0) return "Synthesis";
+  if (depth === max && max > 1) return "Synthesis";
   return `Stage ${depth}`;
 }
-function stageHint(depth, max) {
-  if (depth === 0) return "no prerequisites — startable from the beginning";
-  if (depth === max && max > 0) return "converges everything upstream";
-  return "builds on earlier decisions";
+
+// The map gauge again, at stage scale. It is what makes one stage
+// recognisable at a glance among a stack of them.
+function stageBar(list) {
+  const bar = el("div", { class: "stage-bar", role: "img", "aria-label":
+    STATE_ORDER.filter((s) => list.some((t) => t.state === s))
+      .map((s) => `${list.filter((t) => t.state === s).length} ${STATE[s].label.toLowerCase()}`).join(", ") });
+  for (const state of STATE_ORDER) {
+    const n = list.filter((t) => t.state === state).length;
+    if (n) bar.append(el("span", { class: `s-${state}`, style: `flex:${n} 1 0` }));
+  }
+  return bar;
 }
 
-function threadFor(t) {
-  const node = el("button", {
-    class: "thread", type: "button", "data-ticket": t.key, "data-state": t.state,
+function stageRow(t) {
+  const row = el("div", {
+    class: "trow", "data-ticket": t.key, "data-state": t.state,
     "aria-pressed": String(model.selected === t.key),
-    onclick: () => selectTicket(t.key),
     onmouseenter: () => linkViews(t.key),
     onmouseleave: () => linkViews(null),
-  }, el("span", { class: "thread-title", text: nameOf(t) }));
+  }, el("span", { class: "tmark" }));
 
-  const meta = el("span", { class: "thread-meta" }, stateBadge(t), typeBadge(t), modeBadge(t));
-  if (t.owner) meta.append(el("span", { class: "mono", text: t.owner }));
-  if (t.blockers.length) meta.append(el("span", { text: `waits on ${t.blockers.length}` }));
-  if (t.unlocks.length) meta.append(el("span", { text: `unlocks ${t.unlocks.length}` }));
-  node.append(meta);
+  row.append(el("button", { class: "t-open", type: "button", onclick: () => selectTicket(t.key) },
+    el("span", { class: "t-title", text: nameOf(t) })));
+
+  const meta = el("div", { class: "t-meta" }, stateBadge(t), typeText(t));
+  if (t.mode === "hitl") meta.append(el("span", { title: MODE.hitl.hint, text: MODE.hitl.label.toLowerCase() }));
+  // Assignment is the claim, so it only carries meaning while the claim is
+  // live. On a resolved ticket it is history, and history on every row is noise.
+  if (t.claimed && t.owner) meta.append(el("span", { class: "mono", title: "Claimed by", text: t.owner }));
+  if (t.cyclic) meta.append(el("span", { style: "color:var(--bad)", text: "in a cycle" }));
+  if (t.blockers.length) {
+    meta.append(el("span", { class: "sep", text: "·" }),
+      el("span", { text: "waits on" }), refList(t.blockers, 4, "Prerequisite"));
+  }
+  if (t.downstream.size) {
+    meta.append(el("span", { class: "sep", text: "·" }),
+      el("span", { title: `${plural(t.unlocks.length, "ticket")} directly`, text: `frees ${t.downstream.size}` }));
+  }
+  row.append(meta);
 
   const sub = t.gist || (t.digest && t.digest.lead) || stripInline(t.question);
-  if (sub) node.append(el("span", { class: "thread-sub", text: sub }));
-  return node;
+  if (sub) row.append(el("div", { class: "t-sub", text: sub }));
+  return row;
 }
 
 /* -------------------------------------------------------- detail rail */
@@ -1514,7 +1790,7 @@ function renderDetail() {
   const t = model.selected ? model.byKey.get(model.selected) : null;
   if (!t) {
     host.append(el("div", { class: "detail-empty" }, icon("target"),
-      el("p", { id: "detail-title", text: "Select a ticket to see its question, what it waits on, and what it decided." }),
+      el("p", { id: "detail-title", text: "Select a ticket." }),
       el("p", { style: "font-size:11px", html: 'Move with <kbd>J</kbd> <kbd>K</kbd>, open with <kbd>Enter</kbd>.' })));
     return;
   }
@@ -1548,8 +1824,12 @@ function renderDetail() {
     inner.append(el("p", { class: "detail-q", style: "color:var(--warn)", text: "Resolved, but the ticket records no Answer section." }));
   }
 
-  inner.append(relationBlock("Waits on", t.blockers, t, "No prerequisites — startable from the beginning."));
-  inner.append(relationBlock("Unlocks", t.unlocks, t, "Nothing depends on this. It is a leaf of the map."));
+  // append() stringifies a non-Node, so a block that declines to render
+  // prints the word "null" into the rail. el() filters; raw append does not.
+  const path = pathBlock(t);
+  if (path) inner.append(path);
+  inner.append(relationBlock("Waits on", t.blockers, t, "No prerequisites."));
+  inner.append(relationBlock("Unlocks", t.unlocks, t, "Nothing depends on this."));
 
   if (t.gist) {
     inner.append(el("div", { class: "detail-block" },
@@ -1563,6 +1843,44 @@ function renderDetail() {
   host.append(inner);
 }
 
+// The one number nobody can read off the map by eye: how many sessions stand
+// between here and takeable, under wayfinder's one-resolved-ticket-per-session
+// rule. It is the longest run of still-open prerequisites in front of this
+// ticket, so resolving anything off that run does not move the date.
+function pathBlock(t) {
+  if (t.resolved || t.scoped) return null;
+  const block = el("div", { class: "detail-block" });
+  const head = (extra) => el("p", { class: "eyebrow" }, "Path to takeable", extra || null);
+
+  if (t.cyclic) {
+    block.append(head(), el("p", { style: "font-size:11.5px;color:var(--bad)", text: "In a cycle — no order clears it." }));
+    return block;
+  }
+  if (!t.lead.length) {
+    block.append(head(), el("p", { style: "font-size:11.5px;color:var(--accent-ink)", text: t.claimed
+      ? "Claimed, prerequisites met."
+      : "Takeable now." }));
+    return block;
+  }
+  block.append(head(el("span", { class: "mono", style: "color:var(--faint);letter-spacing:0", text: ` ${t.lead.length}` })));
+  block.append(el("p", { style: "font-size:11.5px;color:var(--muted)", text:
+    `${plural(t.lead.length, "ticket")}, in this order.` }));
+  const list = el("ol", { class: "path" });
+  t.lead.forEach((step, i) => {
+    list.append(el("li", {},
+      el("span", { class: "step", text: String(i + 1) }),
+      el("button", {
+        class: "rel-item", type: "button", "data-ticket": step.key,
+        onclick: () => selectTicket(step.key, true),
+        onmouseenter: () => linkViews(step.key),
+        onmouseleave: () => linkViews(null),
+      }, dot(step.state), el("span", { class: "nm", text: nameOf(step) }),
+        el("span", { class: "badge", style: "flex:none", text: STATE[step.state].short }))));
+  });
+  block.append(list);
+  return block;
+}
+
 function relationBlock(label, keys, self, emptyText) {
   const block = el("div", { class: "detail-block" },
     el("p", { class: "eyebrow" }, label, keys.length ? el("span", { class: "mono", style: "color:var(--faint);letter-spacing:0", text: ` ${keys.length}` }) : null));
@@ -1570,17 +1888,30 @@ function relationBlock(label, keys, self, emptyText) {
   const list = el("div", { class: "rel" });
   const rows = keys.map((k) => model.byKey.get(k)).filter(Boolean)
     .sort((a, b) => a.depth - b.depth || a.title.localeCompare(b.title));
-  for (const r of rows) {
-    list.append(el("button", {
-      class: "rel-item", type: "button", "data-ticket": r.key,
-      onclick: () => selectTicket(r.key, true),
-      onmouseenter: () => linkViews(r.key),
-      onmouseleave: () => linkViews(null),
-    }, dot(r.state), el("span", { class: "nm", text: nameOf(r) }),
-      el("span", { class: "badge", style: "flex:none", text: STATE[r.state].short })));
-  }
+  // A keystone ticket unlocks most of the map, and fourteen pills push
+  // everything else in the rail below the fold.
+  const CAP = 6;
+  for (const r of rows.slice(0, CAP)) list.append(relItem(r));
   block.append(list);
+  if (rows.length > CAP) {
+    const rest = rows.slice(CAP);
+    const more = el("button", { class: "dec-more", type: "button", onclick: () => {
+      for (const r of rest) list.append(relItem(r));
+      more.remove();
+    } }, `Show ${rest.length} more`);
+    block.append(more);
+  }
   return block;
+}
+
+function relItem(r) {
+  return el("button", {
+    class: "rel-item", type: "button", "data-ticket": r.key,
+    onclick: () => selectTicket(r.key, true),
+    onmouseenter: () => linkViews(r.key),
+    onmouseleave: () => linkViews(null),
+  }, dot(r.state), el("span", { class: "nm", text: nameOf(r) }),
+    el("span", { class: "badge", style: "flex:none", text: STATE[r.state].short }));
 }
 
 /* ------------------------------------------------------ dependency matrix
@@ -1608,22 +1939,40 @@ function renderMatrix() {
     return;
   }
 
-  const size = n <= 12 ? 22 : n <= 24 ? 18 : n <= 44 ? 14 : 11;
+  // A cell may never be narrower than the label that sits above it: at
+  // seventeen tickets the two-digit headers ran together into "1011121314".
+  const floor = String(n).length >= 3 ? 18 : String(n).length === 2 ? 15 : 11;
+  const size = Math.max(floor, n <= 12 ? 22 : n <= 24 ? 18 : n <= 44 ? 15 : 13);
   host.style.setProperty("--cell", size + "px");
-  const pos = new Map(rows.map((t, i) => [t.key, i]));
+
+  // A dense column is the map's keystone, and it is the one thing the grid
+  // shows perfectly and says not at all. State it in words above the table:
+  // the reader should not have to count marks to find the ticket that gates
+  // everything else.
+  // No prose summary of the densest column. The grid already carries it: the
+  // peak in the "releases" row is marked, and a generated sentence restating
+  // a number the reader can see is narration, not a legend.
+
+  // Rows are already in stage order, so ruling each boundary makes the
+  // layering visible in the grid instead of only in the tree.
+  const bands = new Set();
+  rows.forEach((t, i) => { if (i && t.depth !== rows[i - 1].depth) bands.add(i); });
 
   const table = el("table", { class: "matrix" });
-  table.append(el("caption", { text: "Read a row to see what a ticket waits on. Read a column to see what it unlocks." }));
+  table.append(el("caption", { text: "Row: what it waits on. Column: what it releases." }));
 
   const headRow = el("tr", {}, el("th", { class: "corner", scope: "col" }, el("span", { class: "vh", text: "Ticket" })));
   rows.forEach((t, i) => headRow.append(el("th", {
-    class: "col", scope: "col", title: `${i + 1}. ${nameOf(t)}`, "data-col": String(i), text: String(i + 1),
+    class: "col" + (bands.has(i) ? " band" : ""), scope: "col",
+    title: `Column ${i + 1} · ${nameOf(t)} — releases ${plural(t.unlocks.length, "ticket")}`,
+    "data-col": String(i), text: String(i + 1),
   })));
+  headRow.append(el("th", { class: "tot", scope: "col", title: "Prerequisites on this row" }, "waits"));
   table.append(el("thead", {}, headRow));
 
   const body = el("tbody");
   rows.forEach((rowTicket, r) => {
-    const tr = el("tr", { class: "mrow", "data-ticket": rowTicket.key, "data-row": String(r) });
+    const tr = el("tr", { class: "mrow" + (bands.has(r) ? " band" : ""), "data-ticket": rowTicket.key, "data-row": String(r) });
     const th = el("th", { class: "row", scope: "row" },
       el("button", {
         class: "rowbtn", type: "button", "data-ticket": rowTicket.key,
@@ -1635,7 +1984,7 @@ function renderMatrix() {
     tr.append(th);
 
     rows.forEach((colTicket, c) => {
-      const cell = el("td", { class: "cell", "data-row": String(r), "data-col": String(c) });
+      const cell = el("td", { class: "cell" + (bands.has(c) ? " band" : ""), "data-row": String(r), "data-col": String(c) });
       if (r === c) {
         cell.classList.add("is-diag");
         cell.append(el("span", { class: "mk self", style: `background:${STATE_COLOR[rowTicket.state]}` }));
@@ -1655,18 +2004,25 @@ function renderMatrix() {
       if (!matches(rowTicket) || !matches(colTicket)) cell.style.opacity = ".28";
       tr.append(cell);
     });
+    tr.append(el("td", {
+      class: "tot" + (rowTicket.blockers.length ? "" : " zero"),
+      title: `${nameOf(rowTicket)} waits on ${plural(rowTicket.blockers.length, "ticket")}`,
+      text: rowTicket.blockers.length ? String(rowTicket.blockers.length) : "·",
+    }));
     if (!matches(rowTicket)) th.style.opacity = ".4";
     body.append(tr);
   });
   table.append(body);
 
-  const footRow = el("tr", {}, el("th", { class: "row", scope: "row" },
-    el("span", { style: "font-size:10.5px;color:var(--faint);padding-left:4px", text: "unlocks" })));
-  rows.forEach((t) => footRow.append(el("td", {
-    class: "cell", style: "font-family:var(--mono);font-size:9.5px;color:" + (t.unlocks.length ? "var(--accent-ink)" : "var(--faint)"),
-    title: `${nameOf(t)} unlocks ${plural(t.unlocks.length, "ticket")}`,
+  const peak = rows.reduce((m, t) => Math.max(m, t.unlocks.length), 0);
+  const footRow = el("tr", {}, el("th", { class: "row", scope: "row" }, el("span", { text: "releases" })));
+  rows.forEach((t, i) => footRow.append(el("td", {
+    class: "foot" + (bands.has(i) ? " band" : "") + (t.unlocks.length ? (t.unlocks.length === peak ? " peak" : "") : " zero"),
+    "data-col": String(i),
+    title: `${nameOf(t)} directly releases ${plural(t.unlocks.length, "ticket")}, ${t.downstream.size} once the chain is followed through`,
     text: t.unlocks.length ? String(t.unlocks.length) : "·",
   })));
+  footRow.append(el("td", { class: "tot zero", text: "" }));
   table.append(el("tfoot", {}, footRow));
   host.append(table);
 
@@ -1699,16 +2055,21 @@ function relationSummary(t) {
 }
 
 function onMatrixHover(event) {
-  const cell = event.target.closest("td.cell, th.row");
+  const cell = event.target.closest("td.cell, th.row, th.col, td.foot");
   const table = event.target.closest("table.matrix");
   if (!table) return;
   const readout = document.getElementById("matrix-readout");
   clearMatrixHover(table, null);
   if (!cell) return;
-  const r = cell.dataset.row, c = cell.dataset.col;
-  const row = cell.closest("tr");
+  const row = cell.closest("tbody tr");
+  // A row label carries no index of its own; the row it sits in does.
+  const r = cell.dataset.row !== undefined ? cell.dataset.row : (row ? row.dataset.row : undefined);
+  const c = cell.dataset.col;
   if (row) row.classList.add("hot");
-  if (c !== undefined) for (const td of table.querySelectorAll(`td.cell[data-col="${c}"]`)) td.classList.add("hot");
+  // The full crosshair, header and totals included. Without it you count
+  // cells with a fingertip to find which column a mark is in — the one thing
+  // a matrix has to give away for free.
+  if (c !== undefined) for (const node of table.querySelectorAll(`[data-col="${c}"]`)) node.classList.add("hot");
   if (readout && r !== undefined && c !== undefined) {
     const rows = table.querySelectorAll("tbody tr.mrow");
     const rowTicket = model.byKey.get(rows[Number(r)] && rows[Number(r)].dataset.ticket);
@@ -1724,11 +2085,134 @@ function onMatrixHover(event) {
     } else if (rowTicket) {
       readout.append(el("strong", { text: nameOf(rowTicket) }), el("em", { text: ` — ${relationSummary(rowTicket).replace(nameOf(rowTicket) + " ", "")}` }));
     }
+  } else if (readout && c !== undefined) {
+    // A column header or its total: the whole column is one ticket's reach.
+    const rowsEls = table.querySelectorAll("tbody tr.mrow");
+    const colTicket = model.byKey.get(rowsEls[Number(c)] && rowsEls[Number(c)].dataset.ticket);
+    clear(readout);
+    if (colTicket) {
+      readout.append(el("strong", { text: nameOf(colTicket) }),
+        el("em", { text: colTicket.unlocks.length
+          ? ` is a prerequisite of ${plural(colTicket.unlocks.length, "ticket")} directly, and ${colTicket.downstream.size} once the chain is followed through.`
+          : " is nothing's prerequisite — a leaf of the map." }));
+    }
+  } else if (readout && r !== undefined) {
+    const rowsEls = table.querySelectorAll("tbody tr.mrow");
+    const rowTicket = model.byKey.get(rowsEls[Number(r)] && rowsEls[Number(r)].dataset.ticket);
+    clear(readout);
+    if (rowTicket) readout.append(el("strong", { text: nameOf(rowTicket) }), el("em", { text: ` — ${relationSummary(rowTicket).replace(nameOf(rowTicket) + " ", "")}` }));
   }
 }
 function clearMatrixHover(table, readout) {
   for (const node of table.querySelectorAll(".hot")) node.classList.remove("hot");
   if (readout) { clear(readout); readout.append(el("em", { text: "Hover a mark to name the relationship." })); }
+}
+
+/* -------------------------------------------------------------- context */
+
+/* ------------------------------------------------------------- decisions
+   The map is allowed to hold one line per decision and no more — it is an
+   index, not a store. So the line is where the reading starts, not where it
+   ends: the ticket behind it says how the decision was reached, and the
+   graph says what it released. Both are recoverable, and neither was on the
+   page while a decision was just a bold sentence and a link.
+   ------------------------------------------------------------------------ */
+
+function renderDecisions() {
+  const host = clear(ui.decisionsBody);
+  const list = model.map.decisions;
+
+  if (!list.length) {
+    host.append(el("div", { class: "detail-empty" }, icon("flag"),
+      el("p", { text: "Nothing settled yet." })));
+    return;
+  }
+
+  const entries = list.map((d) => ({ d, t: decisionTicket(d) }));
+  const backed = entries.filter((e) => e.t).length;
+  const open = entries.filter((e) => e.t && !e.t.resolved && !e.t.scoped).length;
+  const loose = entries.filter((e) => !e.t && (!e.d.href || /(^|\/)issues\//i.test(e.d.href))).length;
+  const released = new Set();
+  for (const e of entries) if (e.t) for (const k of e.t.unlocks) released.add(k);
+
+  const summary = el("div", { class: "dec-sum" },
+    el("span", {}, el("b", { text: String(list.length) }), " recorded"),
+    el("span", {}, el("b", { text: String(backed) }), " with a ticket"));
+  if (open) summary.append(el("span", { style: "color:var(--warn)" }, el("b", { text: String(open) }), " whose ticket is still open"));
+  if (loose) summary.append(el("span", { style: "color:var(--warn)" }, el("b", { text: String(loose) }), " with nothing behind them"));
+  if (released.size) summary.append(el("span", {}, el("b", { text: String(released.size) }), " tickets released"));
+  host.append(summary);
+
+  const grid = el("div", { class: "dec-grid" });
+  entries.forEach((e, i) => grid.append(decisionEntry(e.d, e.t, i + 1)));
+  host.append(grid);
+}
+
+function decisionTicket(d) {
+  const file = d.href ? d.href.replace(/^.*\//, "") : "";
+  return model.tickets.find((t) =>
+    (file && (t.file === file || (numOf(file) && t.key === numOf(file)))) ||
+    t.title.toLowerCase() === d.title.toLowerCase()) || null;
+}
+
+// "UI framework → React 18 + Vite" is a subject and a choice, not a heading.
+// Setting the whole line in bold throws that shape away; splitting it lets
+// the choice carry the weight and the subject step back, which is the
+// difference between a list you scan and a list you re-read.
+const DECISION_ARROW = /\s*(?:→|-->|->|=>|:)\s*/;
+
+function decisionEntry(d, t, index) {
+  const parts = d.title.split(DECISION_ARROW).filter(Boolean);
+  const subject = parts.length > 1 ? parts.slice(0, -1).join(" → ") : "";
+  const choice = parts.length > 1 ? parts[parts.length - 1] : d.title;
+
+  const node = el("div", { class: "dec" }, el("span", { class: "dec-n", text: String(index) }));
+  if (t) {
+    node.dataset.ticket = t.key;
+    node.addEventListener("mouseenter", () => linkViews(t.key));
+    node.addEventListener("mouseleave", () => linkViews(null));
+  }
+
+  const head = el("span", { class: "dec-head" });
+  if (subject) { inlineInto(head, subject); head.append(el("span", { class: "arrow", text: "→" })); }
+  inlineInto(head.appendChild(el("span", { class: "choice" })), choice);
+  node.append(t
+    ? el("button", { class: "c-open", type: "button", title: `Open ${nameOf(t)}`, onclick: () => selectTicket(t.key, true) }, head)
+    : head);
+
+  const prov = el("div", { class: "dec-prov" });
+  if (t) {
+    prov.append(dot(t.state), el("span", { class: "nm", style: "overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:26ch", title: nameOf(t), text: nameOf(t) }));
+    // Only where the type says something the map line cannot: a grilling was
+    // argued with a human and a research ticket was checked by an agent
+    // alone, which are not the same kind of settled. "task" says nothing.
+    if (t.type && t.type !== "task") prov.append(el("span", { class: "via", title: TYPE[t.type].note, text: `· ${PROVENANCE[t.type]}` }));
+    if (!t.resolved && !t.scoped) prov.append(el("span", { style: "color:var(--warn)", text: `· ticket still ${STATE[t.state].short.toLowerCase()}` }));
+    if (t.unlocks.length) prov.append(el("span", { title: `${t.downstream.size} downstream in all`, text: `· released ${t.unlocks.length}` }));
+  } else if (d.href && !/(^|\/)issues\//i.test(d.href)) {
+    // Wayfinder allows a decision to point at something that is not a ticket.
+    // Naming the file it points at beats calling it missing.
+    prov.append(icon("doc"), el("span", { class: "via", text: d.href.replace(/^\.\//, "") }));
+  } else {
+    prov.append(icon("alert"), el("span", { style: "color:var(--warn)", text: d.href ? "links to a ticket that is not in this folder" : "no ticket behind it" }));
+  }
+  node.append(prov);
+
+  if (d.gist) {
+    const long = d.gist.length > 260;
+    const gist = el("p", { class: "dec-gist" + (long ? " clamp" : ""), text: d.gist });
+    node.append(gist);
+    if (long) {
+      node.append(el("button", {
+        class: "dec-more", type: "button",
+        onclick: (event) => {
+          const clamped = gist.classList.toggle("clamp");
+          event.currentTarget.textContent = clamped ? "Show more" : "Show less";
+        },
+      }, "Show more"));
+    }
+  }
+  return node;
 }
 
 /* -------------------------------------------------------------- context */
@@ -1739,47 +2223,102 @@ function renderContext() {
 
   const panel = (title, count, open, build, blurb) => {
     const details = el("details", { class: "panel", open: open || null });
-    const head = el("summary", { class: "ctx-head" }, icon("chev", "chev"), el("h2", { text: title }),
-      el("span", { class: "n", text: String(count) }));
-    details.append(head);
+    details.append(el("summary", { class: "ctx-head" }, icon("chev", "chev"), el("h2", { text: title }),
+      el("span", { class: "n", text: String(count) })));
     const bodyNode = el("div", { class: "ctx-body" });
-    bodyNode.list = () => { let l = bodyNode.querySelector("ul"); if (!l) { l = el("ul"); bodyNode.append(l); } return l; };
-    if (blurb) bodyNode.append(el("p", { style: "font-size:11px;color:var(--faint)", text: blurb }));
+    if (blurb) bodyNode.append(el("p", { class: "ctx-sum" }, blurb));
     build(bodyNode);
     details.append(bodyNode);
     return details;
   };
 
-  host.append(panel("Decisions so far", map.decisions.length, true, (body) => {
-    if (!map.decisions.length) { body.append(el("p", { style: "color:var(--faint)", text: "No decision has been recorded on the map yet." })); return; }
-    for (const d of map.decisions) {
-      const target = model.tickets.find((t) => (d.href && (t.file === d.href.replace(/^.*\//, "") || t.key === numOf(d.href.replace(/^.*\//, "")))) || t.title.toLowerCase() === d.title.toLowerCase());
-      const item = el("div", { class: "dec-item" });
-      item.append(target
-        ? el("button", { class: "dec-link", type: "button", onclick: () => selectTicket(target.key, true), onmouseenter: () => linkViews(target.key), onmouseleave: () => linkViews(null) }, dot(target.state), el("span", { text: d.title }))
-        : el("span", { class: "dec-link", style: "color:var(--warn)" }, icon("alert"), el("span", { text: d.title })));
-      if (d.gist) item.append(el("p", { class: "dec-gist", text: d.gist }));
+  // Fog is the map's open ground. What matters about a single patch is
+  // whether a ticket already covers it: those are handled, and the rest is
+  // the backlog for the next wayfinder pass. The text usually says which,
+  // and the page can just read it.
+  const fogRefs = map.fog.map(ticketsMentioned);
+  const covered = fogRefs.filter((r) => r.length).length;
+  host.append(panel("Not yet specified", map.fog.length, true, (body) => {
+    if (!map.fog.length) {
+      body.append(el("p", { class: "ctx-text", style: "color:var(--faint)", text: "No fog recorded." }));
+      return;
+    }
+    map.fog.forEach((line, i) => {
+      const item = el("div", { class: "ctx-item" }, linkifyTickets(inlineInto(el("p", { class: "ctx-text" }), line)));
+      const refs = fogRefs[i];
+      if (refs.length) item.append(el("div", { class: "ctx-tags" }, el("span", { class: "ctx-note", text: "covered by" }), refList(refs, 4, "Named in this fog")));
+      body.append(item);
+    });
+  }, covered ? el("span", {}, el("b", { text: String(covered) }), ` of ${map.fog.length} with a ticket named`) : null));
+
+  // Out of scope is a ruling plus the reason for it, and the reason is the
+  // half that stops the same argument being had twice.
+  host.append(panel("Out of scope", map.scope.length, true, (body) => {
+    if (!map.scope.length) {
+      body.append(el("p", { class: "ctx-text", style: "color:var(--faint)", text: "Nothing has been ruled out of scope." }));
+      return;
+    }
+    for (const line of map.scope) {
+      const cut = line.match(/^(.*?)(?:\s+[—–]\s+|\s+-\s+|:\s+)([\s\S]+)$/);
+      const item = el("div", { class: "ctx-item" });
+      const text = el("p", { class: "ctx-text" });
+      inlineInto(text, cut ? cut[1] : line);
+      if (cut) inlineInto(text.appendChild(el("span", { class: "why", text: " — " })), cut[2]);
+      item.append(linkifyTickets(text));
       body.append(item);
     }
-  }, "The map is an index: one line per closed ticket, pointing at the ticket that holds the detail."));
+  }, null));
 
-  host.append(panel("Not yet specified", map.fog.length, true, (body) => {
-    body.classList.add("fog");
-    if (!map.fog.length) { body.append(el("p", { style: "color:var(--faint)", text: "No fog recorded. Either the way is clear, or it has not been written down." })); return; }
-    for (const f of map.fog) body.list().append(el("li", { text: f }));
-  }, "In-scope questions you cannot state precisely enough to ticket yet. Each graduates into tickets as the frontier advances."));
-
-  host.append(panel("Out of scope", map.scope.length, false, (body) => {
-    body.classList.add("scope");
-    if (!map.scope.length) { body.append(el("p", { style: "color:var(--faint)", text: "Nothing has been ruled out of scope." })); return; }
-    for (const s of map.scope) body.list().append(el("li", { text: s }));
-  }, "Ruled past the destination. This never graduates; it returns only if the destination is redrawn."));
-
-  host.append(panel("Notes", map.notes.length, false, (body) => {
-    if (!map.notes.length) { body.append(el("p", { style: "color:var(--faint)", text: "No standing notes on this map." })); return; }
-    for (const note of map.notes) body.list().append(el("li", { text: note }));
-  }, "Domain, skills every session should consult, and standing preferences for this effort."));
+  // Notes are where a map keeps the things every session must consult. The
+  // named artefacts are the actionable part, so lift them out of the prose.
+  host.append(panel("Notes", map.notes.length, true, (body) => {
+    if (!map.notes.length) {
+      body.append(el("p", { class: "ctx-text", style: "color:var(--faint)", text: "No standing notes on this map." }));
+      return;
+    }
+    for (const line of map.notes) {
+      body.append(el("div", { class: "ctx-item" }, linkifyTickets(inlineInto(el("p", { class: "ctx-text" }), line))));
+    }
+  }, null));
 }
+
+// A relative link written in the map prose points at a file on disk. Left as
+// an anchor it navigates out of the page; resolved against the tickets it
+// becomes one more way into the detail rail.
+function linkifyTickets(node) {
+  for (const a of [...node.querySelectorAll("a")]) {
+    const href = a.getAttribute("href") || "";
+    if (/^[a-z][a-z0-9+.-]*:/i.test(href)) { a.setAttribute("rel", "noopener noreferrer"); continue; }
+    const file = href.replace(/^.*\//, "");
+    const t = model.tickets.find((x) => x.file === file || (numOf(file) && x.key === numOf(file)));
+    if (t) {
+      a.replaceWith(el("button", {
+        class: "inline-ref", type: "button", title: `${nameOf(t)} — ${STATE[t.state].label}`,
+        onclick: () => selectTicket(t.key, true),
+        onmouseenter: () => linkViews(t.key), onmouseleave: () => linkViews(null),
+      }, dot(t.state), a.textContent));
+    } else {
+      a.replaceWith(el("span", { class: "dead-ref", title: href, text: a.textContent }));
+    }
+  }
+  return node;
+}
+
+// Ticket numbers named inside free prose. A bare number is too loose to
+// trust on its own — "0.5 mg" is not a reference — so it has to arrive with
+// a cue word and then resolve to a ticket that actually exists.
+const MENTION = /(?:\bsee\s+|\btickets?\s+|\bissues?\s+|\bin\s+|#)0*(\d{1,3})\b/gi;
+function ticketsMentioned(text) {
+  const found = [];
+  let m;
+  MENTION.lastIndex = 0;
+  while ((m = MENTION.exec(String(text)))) {
+    const key = String(Number(m[1]));
+    if (model.byKey.has(key) && !found.includes(key)) found.push(key);
+  }
+  return found;
+}
+
 
 /* ------------------------------------------------------------ selection */
 
@@ -1804,17 +2343,27 @@ function syncSelection() {
   }
 }
 
-// Hovering a ticket lights it and its immediate neighbours everywhere at once:
-// this is what makes the board, the stages and the matrix one system.
+// Hovering a ticket lights its chain everywhere at once, at two strengths:
+// a fill for the tickets it touches directly, a ring for everything further
+// up or down the graph. That second ring is the dependency structure the
+// stage layout deliberately does not freeze into indentation.
 function linkViews(key) {
-  const related = new Set();
+  const near = new Set(), up = new Set(), down = new Set();
   if (key) {
-    related.add(key);
+    near.add(key);
     const t = model.byKey.get(key);
-    if (t) { for (const k of t.blockers) related.add(k); for (const k of t.unlocks) related.add(k); }
+    if (t) {
+      for (const k of t.blockers) near.add(k);
+      for (const k of t.unlocks) near.add(k);
+      for (const k of t.upstream) if (!near.has(k)) up.add(k);
+      for (const k of t.downstream) if (!near.has(k)) down.add(k);
+    }
   }
   for (const node of document.querySelectorAll("[data-ticket]")) {
-    node.classList.toggle("is-linked", related.has(node.dataset.ticket));
+    const k = node.dataset.ticket;
+    node.classList.toggle("is-linked", near.has(k));
+    node.classList.toggle("is-up", up.has(k));
+    node.classList.toggle("is-down", down.has(k));
   }
 }
 
@@ -2149,7 +2698,7 @@ document.addEventListener("keydown", (event) => {
   if (event.key === "/") { event.preventDefault(); ui.search.focus(); ui.search.select(); return; }
   if (event.key === "?") { event.preventDefault(); ui.help.showModal(); return; }
   if (event.key === "j" || event.key === "k" || event.key === "ArrowDown" || event.key === "ArrowUp") {
-    const nodes = [...document.querySelectorAll(".thread")];
+    const nodes = [...document.querySelectorAll("#threads .trow")];
     if (!nodes.length) return;
     event.preventDefault();
     const at = nodes.findIndex((n) => n.dataset.ticket === model.selected);
