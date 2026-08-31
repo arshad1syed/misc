@@ -1014,7 +1014,7 @@ dialog::backdrop { background: oklch(10% 0.02 250 / 0.52); }
 
   <script>
 "use strict";
-// Read-only production projection of a user-selected local Wayfinder map.
+// Read-only production projection of a served or user-selected Wayfinder map.
 
 const RAW_TICKETS = [];
 
@@ -1059,7 +1059,7 @@ let currentMap = { ...EMPTY_MAP };
 let sourceState = {
   phase: "idle",
   kind: "none",
-  folderName: "",
+  sourceName: "",
   ticketCount: 0,
   notice: null,
 };
@@ -2261,6 +2261,58 @@ async function folderPayloadFromFiles(fileList) {
   return { mapText: await mapFile.text(), files: loadedFiles, folderName };
 }
 
+const NO_STORE = { cache: "no-store" };
+
+async function fetchSourceText(path) {
+  const response = await fetch(path, NO_STORE);
+  if (!response.ok) {
+    const error = new Error(`${path} — HTTP ${response.status}`);
+    error.status = response.status;
+    throw error;
+  }
+  return response.text();
+}
+
+async function folderPayloadFromHttp() {
+  const mapText = await fetchSourceText("map.md");
+  let names = [];
+  try {
+    const listing = await fetchSourceText("issues/");
+    const document = new DOMParser().parseFromString(listing, "text/html");
+    const issuesUrl = new URL("issues/", location.href);
+    const issuesPath = decodeURIComponent(issuesUrl.pathname);
+    names = [...new Set([...document.querySelectorAll("a[href]")]
+      .map((anchor) => {
+        try {
+          const url = new URL(anchor.getAttribute("href"), issuesUrl);
+          if (url.origin !== issuesUrl.origin) return "";
+          const pathname = decodeURIComponent(url.pathname);
+          return pathname.startsWith(issuesPath) ? pathname.slice(issuesPath.length) : "";
+        }
+        catch { return ""; }
+      })
+      .filter((href) => /^[^/]+\.md$/i.test(href)))]
+      .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+  } catch (error) {
+    // A missing issues directory is valid. Other failures are transient source
+    // errors and must not masquerade as a new empty map.
+    if (error?.status !== 404) throw error;
+  }
+
+  const files = [];
+  for (const name of names) {
+    try {
+      files.push({ name, text: await fetchSourceText(`issues/${encodeURIComponent(name)}`) });
+    } catch (error) {
+      files.push({ name, text: "", error: String(error?.message || error) });
+    }
+  }
+
+  const pathname = decodeURIComponent(new URL("./", location.href).pathname);
+  const folderName = pathname.split("/").filter(Boolean).at(-1) || "Served map";
+  return { mapText, files, folderName };
+}
+
 async function folderPayloadFromHandle(handle) {
   let mapFile;
   try {
@@ -2294,8 +2346,21 @@ async function folderPayloadFromHandle(handle) {
 // an editor, flick back to the browser — does not start with a file picker.
 // Only the handle is stored; no ticket content ever leaves the page.
 const HANDLE_KEY = "last";
-let sourceReloader = null;
+let sourceRefresh = null;
 let rememberedHandle = null;
+
+function repeatableMapSource(kind, read) {
+  const source = { kind, read, refresh: null };
+  source.refresh = () => loadMapSource(source, { reveal: false });
+  return source;
+}
+
+const directoryHandleSource = (handle) => repeatableMapSource("local", () => folderPayloadFromHandle(handle));
+const selectedFilesSource = (files) => ({
+  kind: "local",
+  read: () => folderPayloadFromFiles(files),
+  refresh: requestFolderInput,
+});
 
 function withHandleStore(mode, run) {
   return new Promise((resolve) => {
@@ -2338,7 +2403,7 @@ async function openRememberedHandle() {
   } catch {
     return;
   }
-  await loadMapFolder(() => folderPayloadFromHandle(handle));
+  await loadMapSource(directoryHandleSource(handle));
 }
 
 function setSourceBusy(busy) {
@@ -2347,14 +2412,22 @@ function setSourceBusy(busy) {
   else main.removeAttribute("aria-busy");
 }
 
-async function loadMapFolder(loader, { reveal = true } = {}) {
+async function loadMapSource(source, { reveal = true } = {}) {
   const previous = { ...sourceState };
   sourceState = { ...sourceState, phase: "loading", notice: { tone: "loading", title: "Reading map folder", body: "The current board will stay in place until the Markdown has been checked." } };
   setSourceBusy(true);
   renderSourceChrome();
   try {
-    const payload = await loader();
+    const payload = await source.read();
     const projection = buildProjection(payload);
+    const erasedByFailures = previous.kind !== "none"
+      && model.tickets.length > 0
+      && payload.files.length > 0
+      && projection.model.tickets.length === 0
+      && projection.failedFiles === payload.files.length;
+    if (erasedByFailures) {
+      throw new Error(`None of the ticket files in ${payload.folderName} could be read.`);
+    }
     model = projection.model;
     currentMap = projection.map;
     rebuildRouteChannels();
@@ -2371,12 +2444,12 @@ async function loadMapFolder(loader, { reveal = true } = {}) {
         : `${currentMap.title} now projects ${ticketPhrase} from ${payload.folderName}.`;
     sourceState = {
       phase: isPartial ? "partial" : isEmpty ? "empty" : "loaded",
-      kind: "folder",
-      folderName: payload.folderName,
+      kind: source.kind,
+      sourceName: payload.folderName,
       ticketCount: model.tickets.length,
       notice: { tone, title, body },
     };
-    sourceReloader = loader;
+    sourceRefresh = source.refresh;
     updateUrl();
     render();
 
@@ -2403,12 +2476,16 @@ async function chooseMapFolder() {
       const handle = await window.showDirectoryPicker({ id: "wayfinder-map", mode: "read" });
       rememberedHandle = handle;
       rememberHandle(handle);
-      await loadMapFolder(() => folderPayloadFromHandle(handle));
+      await loadMapSource(directoryHandleSource(handle));
       return;
     } catch (error) {
       if (error?.name === "AbortError") return;
     }
   }
+  requestFolderInput();
+}
+
+function requestFolderInput() {
   document.querySelector("#folder-input").click();
 }
 
@@ -2419,8 +2496,8 @@ function renderSourceChrome() {
   const status = document.querySelector("#source-status");
   const use = button.querySelector("use");
   const busy = sourceState.phase === "loading";
-  const hasFolder = sourceState.kind === "folder";
-  const sourceName = hasFolder ? sourceState.folderName : "no map selected";
+  const hasSource = sourceState.kind !== "none";
+  const sourceName = hasSource ? sourceState.sourceName : "no map selected";
   const ticketWord = sourceState.ticketCount === 1 ? "ticket" : "tickets";
 
   button.disabled = busy;
@@ -2428,22 +2505,22 @@ function renderSourceChrome() {
   button.setAttribute("aria-busy", String(busy));
   button.setAttribute("aria-label", busy
     ? "Reading map folder"
-    : hasFolder
+    : hasSource
       ? `Replace map folder. Current source: ${sourceName}, ${sourceState.ticketCount} ${ticketWord}`
       : "Open a local map folder");
-  button.title = hasFolder ? `Replace map folder · ${sourceName}` : "Open a map folder";
+  button.title = hasSource ? `Replace map folder · ${sourceName}` : "Open a map folder";
   use.setAttribute("href", busy ? "#i-refresh" : "#i-folder");
-  label.textContent = busy ? "Reading folder" : hasFolder ? sourceState.folderName : "Open folder";
+  label.textContent = busy ? "Reading folder" : hasSource ? sourceState.sourceName : "Open folder";
   status.textContent = busy
     ? "Checking Markdown…"
-    : hasFolder
+    : hasSource
       ? `${sourceState.ticketCount} ${ticketWord} loaded`
       : rememberedHandle
         ? `Last opened ${rememberedHandle.name}`
         : "No map loaded";
 
   const reload = document.querySelector('[data-action="reload"]');
-  reload.hidden = !sourceReloader;
+  reload.hidden = !sourceRefresh;
   reload.setAttribute("aria-busy", String(busy));
   reload.disabled = busy;
 
@@ -2486,7 +2563,7 @@ function renderIntegrity() {
   count.hidden = diagnostics.length === 0;
   document.querySelector("#integrity-content").innerHTML = diagnostics.length
     ? diagnostics.map((item) => `<div class="finding ${item.tone === "danger" ? "danger" : "warning"}">${icon("alert")}<div><b>${escapeHtml(item.title)}</b><p>${escapeHtml(item.body)}</p></div></div>`).join("")
-    : `<div class="integrity-clear">${icon("shield")}<h3>No structural findings</h3><p>${sourceState.kind === "folder" ? "map.md and every loaded ticket passed the source checks." : "Open a map folder to check its structure."}</p></div>`;
+    : `<div class="integrity-clear">${icon("shield")}<h3>No structural findings</h3><p>${sourceState.kind !== "none" ? "map.md and every loaded ticket passed the source checks." : "Open a map folder to check its structure."}</p></div>`;
 }
 
 function renderMain() {
@@ -2748,7 +2825,7 @@ document.addEventListener("click", async (event) => {
       render();
       break;
     case "reload":
-      if (sourceReloader) await loadMapFolder(sourceReloader, { reveal: false });
+      if (sourceRefresh) await sourceRefresh();
       break;
     case "reopen-last": await openRememberedHandle(); break;
     case "toggle-bands":
@@ -2860,11 +2937,11 @@ document.addEventListener("drop", async (event) => {
   if (directory) {
     rememberedHandle = directory;
     rememberHandle(directory);
-    await loadMapFolder(() => folderPayloadFromHandle(directory));
+    await loadMapSource(directoryHandleSource(directory));
     return;
   }
   if (files.length) {
-    await loadMapFolder(() => folderPayloadFromFiles(files));
+    await loadMapSource(selectedFilesSource(files));
     return;
   }
   sourceState = { ...sourceState, notice: { tone: "danger", title: "Folder not read", body: "This browser cannot read a dropped directory. Use Open folder instead. The current board is unchanged." } };
@@ -2875,7 +2952,7 @@ document.querySelector("#folder-input").addEventListener("change", async (event)
   const files = [...event.target.files];
   event.target.value = "";
   if (!files.length) return;
-  await loadMapFolder(() => folderPayloadFromFiles(files));
+  await loadMapSource(selectedFilesSource(files));
 });
 
 document.querySelector("#ticket-search").addEventListener("input", (event) => {
@@ -2956,9 +3033,9 @@ document.addEventListener("keydown", (event) => {
     selectTicket(next.id);
     return;
   }
-  if (!interacting && !dialogOpen && event.key.toLowerCase() === "r" && sourceReloader && !event.metaKey && !event.ctrlKey) {
+  if (!interacting && !dialogOpen && event.key.toLowerCase() === "r" && sourceRefresh && !event.metaKey && !event.ctrlKey) {
     event.preventDefault();
-    loadMapFolder(sourceReloader, { reveal: false });
+    sourceRefresh();
     return;
   }
   if (!interacting && !dialogOpen && event.key === "Enter" && state.ticket) {
@@ -2991,11 +3068,15 @@ window.addEventListener("popstate", () => {
 
 render();
 
-recallHandle().then((handle) => {
-  if (!handle || sourceState.kind === "folder") return;
-  rememberedHandle = handle;
-  render();
-});
+if (/^https?:$/.test(location.protocol)) {
+  loadMapSource(repeatableMapSource("served", folderPayloadFromHttp));
+} else {
+  recallHandle().then((handle) => {
+    if (!handle || sourceState.kind !== "none") return;
+    rememberedHandle = handle;
+    render();
+  });
+}
 </script>
 </body>
 </html>
